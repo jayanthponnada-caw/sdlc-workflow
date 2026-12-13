@@ -1,17 +1,17 @@
 # Setup and readiness
 
-Install once with Node 24+, npm and Git. The Skills CLI installs the entry point
-and updater together. Run from the repository root. Select Project (default)
-or Global when prompted. Add `-g` to request Global.
+**1. Install or update the skill with the Skills CLI.** Run from the repository
+root with Node 24+, npm and Git. Select Project (default) or Global when prompted.
+For updates, use the same scope as before. Add `-g` to request Global.
 
 ```sh
 npx skills@latest add jayanthponnada-caw/sdlc-workflow --skill sdlc-workflow
 ```
 
-In the target checkout use this prompt for first setup or a later refresh.
+**2. Set up the repository.** Paste this prompt into your coding agent in the same checkout.
 
 ```text
-$sdlc-workflow Install or update the workflow and its dependencies, then set up this repository. Ask about missing choices and stop before starting work.
+$sdlc-workflow Set up this repository. Install missing workflow dependencies and update any that are out of date. Reuse existing settings and ask me about any missing choices. Verify setup, report what changed, and stop before starting a task.
 ```
 
 ## Check or update this installation

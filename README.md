@@ -4,29 +4,37 @@
 
 Give a coding agent six phases for delivering a change. The skill guides engineering decisions. A T3 workflow handles checkpoints and waits when available. Other harnesses use goal mode.
 
-## Install with the Skills CLI
+## Get started
 
-**1. Run this from your repository root.** Choose Project or Global when the [Skills CLI](https://github.com/vercel-labs/skills) prompts for installation scope. In unattended sessions the default is Project. Append `-g` to choose Global explicitly.
+Use the same two steps for a first install or an update. Finish any active workflow runs first.
+
+### 1. Install or update the skill with the Skills CLI
+
+Run this in a terminal at the root of your Git repository. You’ll need Node.js 24+ and npm.
 
 ```sh
 npx skills@latest add jayanthponnada-caw/sdlc-workflow --skill sdlc-workflow
 ```
 
-**2. Open your repository in your coding agent and paste this prompt.** Refresh the agent's skill list first if needed.
+Choose **Project** (default) for this repository or **Global** for all your projects. When updating, choose the same scope as before.
+
+### 2. Ask your agent to set up the repository
+
+Open the same repository in your coding agent and paste this prompt. If `$sdlc-workflow` doesn’t appear, refresh the agent’s skill list first.
 
 ```text
-$sdlc-workflow Install or update the workflow and its dependencies, then set up this repository. Ask about missing choices and stop before starting work.
+$sdlc-workflow Set up this repository. Install missing workflow dependencies and update any that are out of date. Reuse existing settings and ask me about any missing choices. Verify setup, report what changed, and stop before starting a task.
 ```
 
-**For future updates, reuse the prompt.** The Skills CLI installs the selected skill. The prompt runs its bundled installer to fetch the current workflow, companion skills, T3 definition and OpenSpec CLI. The updater replaces only changed skill folders and files. It follows the active installation. Project installs keep the workflow and companion skills together in this checkout, typically under `.agents/skills/`, and refresh the managed Skills CLI entries in `skills-lock.json`. Global installs use the user skill directory. Review the repository diff before sharing project skills.
+The agent checks companion skills, OpenSpec, Impeccable and the T3 workflow. It reports any remaining setup decisions and waits for your [first task](#use-the-skill).
 
 ### First use in another repository
 
-With a global installation, start with the task you want to do. With a project installation, repeat step 1 for each new repository. The agent checks the new checkout, follows its instructions, and handles missing setup as needed. It asks for decisions such as issue tracker permissions or UI context. It reuses existing configuration and checks the repository's runbook before creating an environment. Starting a session doesn't trigger a global upgrade.
+For a **Project** install, repeat both steps in each new repository. For a **Global** install, skip straight to step 2. The agent may ask about issue tracker permissions or UI context.
 
 ### What the installer manages
 
-Review the [installer](skills/sdlc-workflow/scripts/install.mjs) and [upstream sources](skills/sdlc-workflow/scripts/dependencies.mjs) before running code from a new source. Finish active runs before updating.
+Review the [installer](skills/sdlc-workflow/scripts/install.mjs) and [upstream sources](skills/sdlc-workflow/scripts/dependencies.mjs) before running code from a new source. Project installs keep skills in `.agents/skills/` and update managed entries in `skills-lock.json`. Review the diff before sharing them. Global installs use the user skill directory.
 
 You need **Node.js 24+, npm with npx, Git and network access**. Use a writable npm global prefix on PATH. GitHub Issues and Wayfinder also need the GitHub CLI and a signed-in account. T3 is optional.
 

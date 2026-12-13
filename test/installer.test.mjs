@@ -39,7 +39,7 @@ test('deploy once, skip equal trees and retain the previous local version', t =>
 
 test('the Skills CLI command and follow-up prompt agree across all entry points', () => {
   const command='npx skills@latest add '+repository+' --skill sdlc-workflow';
-  const prompt='$sdlc-workflow Install or update the workflow and its dependencies, then set up this repository. Ask about missing choices and stop before starting work.';
+  const prompt='$sdlc-workflow Set up this repository. Install missing workflow dependencies and update any that are out of date. Reuse existing settings and ask me about any missing choices. Verify setup, report what changed, and stop before starting a task.';
   for (const file of ['README.md','docs/index.html','skills/sdlc-workflow/references/init.md']) {
     const text=readFileSync(file,'utf8');
     assert.ok(text.includes(command),file);

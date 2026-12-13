@@ -270,11 +270,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </div>
 </section>
 <section class="chapter" id="start" aria-labelledby="start-title">
-<div><h2 id="start-title">Try it yourself.</h2>
-<p>Run Install from your repo. Choose Project or Global when prompted. Paste Setup into your agent for first use and updates.</p></div>
+<div><h2 id="start-title">Get started.</h2>
+<p><b>1. Install or update the skill.</b> Run the Skills CLI command in your terminal from the repository root. Choose Project for this repo or Global for all projects.</p>
+<p><b>2. Set up the repository.</b> Open the Agent tab and paste its prompt into your coding agent in the same repo. It checks dependencies, updates them as needed and waits for your first task.</p></div>
 <div class="prompt-panel">
-<div class="tabs" role="group" aria-label="Install or choose a prompt">
-<button aria-pressed="true">1. Install</button><button aria-pressed="false">2. Setup</button>
+<div class="tabs" role="group" aria-label="Setup steps and example prompts">
+<button aria-pressed="true">1. Terminal</button><button aria-pressed="false">2. Agent</button>
 <button aria-pressed="false">Start</button>
 <button aria-pressed="false">Resume</button>
 <button aria-pressed="false">Checks</button>
@@ -437,7 +438,7 @@ const output=document.getElementById('prompt');
 const statusText=document.getElementById('status');
 const prompts=[
   output.textContent,
-  "$sdlc-workflow Install or update the workflow and its dependencies, then set up this repository. Ask about missing choices and stop before starting work.",
+  "$sdlc-workflow Set up this repository. Install missing workflow dependencies and update any that are out of date. Reuse existing settings and ask me about any missing choices. Verify setup, report what changed, and stop before starting a task.",
   '$sdlc-workflow Export the filtered report as a CSV file. Ask me to choose Lite or Full verification at setup.',
   '$sdlc-workflow Resume the report-export session. Check for an active run and continue from the last confirmed phase. Keep my verification choice.',
   '$sdlc-workflow Switch main Phase 4 to Lite for the report-export session. Reuse valid results and run only missing or invalidated functional checks.'
