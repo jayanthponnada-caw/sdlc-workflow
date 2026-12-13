@@ -5,8 +5,11 @@ description: Install, update or set up SDLC Workflow in a repository. Start or r
 
 # SDLC workflow
 
-One session, checkout, coordinator and driver. The driver schedules work and waits.
-The coordinator uses repository rules, evidence and selected skills to decide what passes.
+One session, checkout, coordinator and driver. In T3 and goal mode the agent that
+starts the session remains the user's single contact. After setup, use
+[Chief of Staff](../chief-of-staff/SKILL.md) for delegation and project memory.
+Follow the [communication rules](references/communication.md) and use the host's
+question tool when available. The coordinator owns engineering decisions and gate evidence.
 
 ## Installation and updates
 
@@ -14,7 +17,9 @@ After a Skills CLI install, use the [setup prompt and updater](references/init.m
 
 ## Choose the driver
 
-Handle a known run ID as [one turn](references/execution/step.md). On resume, honor the recorded driver. Never launch a second driver. Reconcile live, uncertain or interrupted work [before transfer](references/execution/workflow.md#resume-or-switch).
+Only the workflow's execution agent runs [one turn](references/execution/step.md).
+The starting agent follows [run controls](references/execution/workflow.md) for an
+existing T3 run. Honor the recorded driver and reconcile ownership [before transfer](references/execution/workflow.md#resume-or-switch).
 
 For a new session follow [setup](references/init.md) once. Choose silently. Do not ask a driver question.
 

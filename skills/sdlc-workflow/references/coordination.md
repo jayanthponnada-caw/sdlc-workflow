@@ -2,6 +2,13 @@
 
 ## Delegation
 
+- The starting agent directs work through one coordinator. Permit a helper
+  to delegate a smaller independent task only when useful and supported.
+  The coordinator authorizes nested delegation in the parent's brief and
+  prepares each child's brief, ownership record and preflight before dispatch.
+  Descendants inherit scope, permissions, checkout and verification limits.
+  Each parent waits for its children and consolidates their proof and blockers.
+  No helper starts another driver or contacts the user.
 - Default to delegating bounded independent research, inspection, implementation,
   tests, verification and reviews in parallel within capacity. Keep work local
   when dispatch costs more than it saves or the coordinator owns it. Dependencies

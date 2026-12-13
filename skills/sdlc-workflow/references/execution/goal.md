@@ -1,5 +1,8 @@
 # Goal mode
 
+The starting agent remains the coordinator and [user contact](../communication.md)
+across handoffs. Delegate work within the [same limits](../coordination.md#delegation).
+
 Check [ownership](workflow.md#resume-or-switch) before taking over an existing session.
 A live or uncertain run must be reconciled first. For new work use [bootstrap](../bootstrap.md).
 For a new session [ask Lite or Full](../verification.md#setup-and-changes) before Phase 0.

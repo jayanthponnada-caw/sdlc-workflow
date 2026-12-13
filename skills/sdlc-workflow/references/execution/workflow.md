@@ -30,7 +30,16 @@ literal string. The brief travels in the T3 journal. Keep credentials out.
 The check reads session readiness only. A new session has no evidence yet.
 Use `t3 workflow show <run-id> --json` to inspect the result. A started run
 is not proof of completion. Surface the run ID and next wait to the user.
-Transfer ownership once and stop acting as a second coordinator.
+Transfer execution once. Keep [communication](../communication.md) in the starting chat.
+Follow the same run through its next decision, blocker or completion. Use host
+notifications or waits where available. If you cannot stay attached, report
+the run ID and last verified state without promising background updates.
+
+For a pending decision, match `t3 workflow questions --json` by run ID and wait
+name. Present its choices once in the original chat. Recheck before relaying
+the user's exact choice and any clarification with `t3 workflow signal` using
+`--run`, `--wait` and a stable `--id` per answer. Pass JSON as data. If already
+answered in T3, honor that answer. Verify the next state and never start a second run.
 
 ## Resume or switch
 
@@ -39,8 +48,8 @@ Transfer ownership once and stop acting as a second coordinator.
   numeric argument. Use a fresh check attempt for a fresh snapshot.
   Legacy records without a valid tuple need [prospective adoption](../session-workspace.md#prospective-adoption)
   in their original checkout before workflow transfer. Do not rewrite history.
-- Running or queued → inspect. Waiting → answer through Needs you only with
-  an explicit human answer. A blocker retry confirms readiness only. Paused →
+- Running or queued → inspect. Waiting → distinguish an active agent from a
+  pending decision. Relay only explicit answers as above. A blocker retry confirms readiness only. Paused →
   inspect the error, repair its cause and use `t3 workflow resume <run-id>`.
   If T3 is offline resume with that server. Never duplicate a live run.
 - To switch a live driver, settle all writes, record the exact gate, confirm the

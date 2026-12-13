@@ -1,11 +1,12 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {parallelStatus,recordReview} from '../skills/sdlc-workflow/scripts/parallel.mjs';
 import {location,projectLock} from '../skills/sdlc-workflow/scripts/scope.mjs';
+import {wikiStatus} from '../skills/sdlc-workflow/scripts/wiki.mjs';
 
 function checkout(t) {
   const root=mkdtempSync(join(tmpdir(),'sdlc project '));
@@ -13,6 +14,28 @@ function checkout(t) {
   execFileSync('git',['init','-q',root]);
   return root;
 }
+
+test('wiki setup is checkout-local, read-only during probes and preserves existing notes', t=>{
+  const root=checkout(t), index=join(root,'.scratch','wiki','index.md');
+  const setup=()=>wikiStatus(root,{initialize:true});
+  assert.equal(wikiStatus(root),'missing');
+  assert.ok(!existsSync(join(root,'.scratch')));
+  assert.equal(setup(),'ready');
+  assert.match(readFileSync(index,'utf8'),/^# Project wiki/);
+  for (const content of ['# Existing decisions\n','']) {
+    writeFileSync(index,content);
+    assert.equal(setup(),content ? 'ready' : 'incomplete');
+    assert.equal(readFileSync(index,'utf8'),content);
+  }
+});
+
+test('wiki setup refuses a linked scratch directory', t=>{
+  const root=checkout(t), outside=checkout(t);
+  symlinkSync(outside,join(root,'.scratch'),process.platform==='win32'?'junction':'dir');
+  assert.equal(wikiStatus(root),'needs review');
+  assert.throws(()=>wikiStatus(root,{initialize:true}),/linked destination/);
+  assert.ok(!existsSync(join(outside,'wiki')));
+});
 
 test('project installs resolve to this checkout, and reject another checkout', t=>{
   const root=checkout(t), other=checkout(t), skills=join(root,'.agents','skills');

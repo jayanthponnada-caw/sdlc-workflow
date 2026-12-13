@@ -6,6 +6,7 @@ import { join, relative, resolve, isAbsolute } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { assertUnlinked } from './deploy.mjs';
 import { guidance } from './guidance.ts';
+import { wikiStatus } from './wiki.mjs';
 import { parseArgs } from 'node:util';
 
 const {values} = parseArgs({options:{
@@ -93,6 +94,7 @@ if (git.status!==0) {
     throw Error('Incomplete OpenSpec setup. Review openspec/ with $openspec before retrying. Existing files preserved.');
   }
   if (specInfo) console.log('OpenSpec project checked.');
+  console.log('Chief of Staff wiki (.scratch/wiki/index.md): '+wikiStatus(root,{initialize:true}));
   if (!values['no-ui']) await product(root);
   if (canAsk) {
     const origin=spawnSync('git',['remote','get-url','origin'],{cwd:root,encoding:'utf8'}).stdout?.trim();

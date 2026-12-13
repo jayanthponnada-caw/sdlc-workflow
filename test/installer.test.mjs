@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { bundled, owned, repository, sources, supportsOpenSpec, skillName } from '../skills/sdlc-workflow/scripts/dependencies.mjs';
+import { bundled, groups, owned, repository, sources, supportsOpenSpec, skillName } from '../skills/sdlc-workflow/scripts/dependencies.mjs';
 import { assertUnlinked, changesFor, deploy, validateSkill } from '../skills/sdlc-workflow/scripts/deploy.mjs';
 
 test('every managed name has one provider', () => {
+  assert.ok(groups.core.includes('chief-of-staff'));
+  assert.ok(sources['mattpocock/skills'].includes('chief-of-staff'));
   const names = [...owned, ...Object.values(sources).flat(), 't3-workflows'];
   assert.deepEqual(names.sort(), [...bundled].sort());
   assert.equal(new Set(names).size, names.length);

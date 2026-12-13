@@ -26,7 +26,7 @@ Open the same repository in your coding agent and paste this prompt. If `$sdlc-w
 $sdlc-workflow Set up this repository. Install missing workflow dependencies and update any that are out of date. Reuse existing settings and ask me about any missing choices. Verify setup, report what changed, and stop before starting a task.
 ```
 
-The agent checks companion skills, OpenSpec, Impeccable and the T3 workflow. It reports any remaining setup decisions and waits for your [first task](#use-the-skill).
+The agent checks companion skills, OpenSpec, Impeccable and the T3 workflow. Setup creates `.scratch/wiki/index.md` for Chief of Staff if missing and preserves existing entries. The agent reports any remaining decisions and waits for your [first task](#use-the-skill).
 
 ### First use in another repository
 
@@ -87,6 +87,8 @@ The installed agent entry point routes updates to `scripts/install.mjs`. It chec
 
 ### Execution and verification
 
+Stay in the chat where you started. That agent uses Chief of Staff to coordinate helpers and bring you progress, blockers and results. Helpers can delegate smaller tasks within the same limits. After setup, routine decisions stay with the team. The starting agent uses your environment’s question tool when available for [decisions that need you](skills/sdlc-workflow/references/decisions.md).
+
 In T3, enable **Settings → Labs → Workflows**, connect the CLI and register the checkout. The skill silently selects T3 when available. Outside T3 it uses a native goal or the saved prompt. Explicit requests win. A forced T3 launch from another harness requires a warning and a reachable server with the same checkout. Resume honors the current owner to avoid duplicate runs.
 
 | Phase | Outcome |
@@ -105,7 +107,7 @@ Unless you already selected it, the agent asks about main Phase 4 verification a
 | Source | Managed responsibilities |
 | --- | --- |
 | This project | SDLC Workflow, Parallel Development, Engineering Principles and the TypeScript/Effect T3 definition |
-| [Matt Pocock](https://github.com/mattpocock/skills) | Setup, Wayfinder, research, domain modeling, design, review, triage, deep modules, testing, retro and planning skills |
+| [Matt Pocock](https://github.com/mattpocock/skills) | Chief of Staff, setup, Wayfinder, research, domain modeling, design, review, triage, deep modules, testing, retro and planning skills |
 | [OpenSpec](https://github.com/Fission-AI/OpenSpec) | CLI and all 13 selected OpenSpec skills |
 | [Impeccable](https://github.com/pbakaus/impeccable) and [Emil Kowalski](https://github.com/emilkowalski/skills) | UI context, design engineering and choreography |
 | [Ponytail](https://github.com/DietrichGebert/ponytail) and [Thermos](https://github.com/poteto/plugins) | Simplification and independent review |

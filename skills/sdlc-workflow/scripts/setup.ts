@@ -4,6 +4,7 @@ import { existsSync, lstatSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { parallelStatus } from "./parallel.mjs";
+import { wikiStatus } from "./wiki.mjs";
 import { parseArgs } from "node:util";
 
 const { values } = parseArgs({ options: {
@@ -73,12 +74,14 @@ function inspect(root: string) {
     actions.push("Protect session execution and evidence paths from Git before private writes.");
   const tracked = git("ls-files","--",".scratch/*/execution/*",".scratch/*/evidence/*");
   if (tracked) warnings.push("Git already tracks legacy execution or evidence. Check exact paths before resuming or staging.");
+  const wiki = wikiStatus(root);
+  if (wiki !== "ready") actions.push("Chief of Staff wiki "+wiki+". Check .scratch/wiki/index.md after binding the checkout.");
   const parallel = parallelStatus(root);
   if (values.parallel && !["configured","not-applicable"].includes(parallel.status))
     actions.push("Parallel development "+parallel.status+". Review the repository checklist before provisioning.");
   const product = ["PRODUCT.md",".impeccable/PRODUCT.md"].find(has);
   if (values.frontend) actions.push("Run Impeccable context in the bound UI target. If missing, complete $impeccable init and verify the resolved product path.");
-  return { root, branch, guides, github, parallel, product };
+  return { root, branch, guides, github, wiki, parallel, product };
 }
 const project = root ? inspect(root) : null;
 if (!root) actions.push("Run in a Git checkout for repository setup.");

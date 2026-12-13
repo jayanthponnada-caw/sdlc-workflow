@@ -38,8 +38,7 @@ Record accepted changes and deferred feedback separately. Never rewrite old evid
 
 ## Optional routes
 
-- Contested assumptions → doubt-driven-development. Multiple independent work
-  streams → chief-of-staff. Neither starts a second SDLC driver.
+- Contested assumptions → doubt-driven-development.
 - New vocabulary → domain-modeling. External facts → research. Design ambiguity
   → grilling or prototype. Fresh-context transfer → handoff with timestamp.
 - Behavior and regressions → tdd, diagnosing-bugs. Broad duplication → ponytail-audit.

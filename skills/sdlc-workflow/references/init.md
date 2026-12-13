@@ -67,6 +67,14 @@ Run these from its root with paths resolved from this skill:
 
 ## First-use routes
 
+- [Chief of Staff](../../chief-of-staff/SKILL.md) → after binding, read
+  `.scratch/wiki/index.md` and relevant linked pages before delegation. If missing,
+  run `node "<skill>/scripts/project.ts" --no-input --no-ui` when setup is authorized.
+  Preserve existing entries and review incomplete or linked paths before writing.
+  Give the coordinator sole write ownership. Have helpers return proposed changes.
+  Index dated, sourced project lessons. Keep individual preferences,
+  private evidence and credentials out. Setup grants no publishing authority.
+
 - Missing project guidance → [Matt Pocock setup](../../setup-matt-pocock-skills/SKILL.md).
   Check tracker, triage, glossary, ADRs and root delegation. Honor declared legacy
   paths. Confirm only unresolved choices, including publication and label creation.

@@ -3,8 +3,9 @@
 ## Setup and changes
 
 Before Phase 0 of a new session, ask once unless the human already chose.
-Bundle with other setup decisions. In T3 use an `ask` result, in goal mode ask
-directly. Offer both options with the recommendation first and a reason.
+Bundle with other setup decisions. In T3 return `ask` to the starting agent.
+In both modes use the [original chat](communication.md). Recommend one option
+first and explain why.
 
 **How should I verify the final result in main Phase 4?**
 

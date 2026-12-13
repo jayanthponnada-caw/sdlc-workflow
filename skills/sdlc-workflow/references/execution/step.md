@@ -39,5 +39,7 @@ Submit one typed result. Never submit before the work and its helpers settle.
 | blocked | reason naming the prerequisite and next safe retry. Retry does not grant permission. |
 | complete | evidence linking the final main Phase 5 receipt after closure, all required checks, no helpers, State complete, changeId none |
 
-If a future answer needs detail, offer an option to supply it in the coordinator
-thread and wait for the actual answer. Never treat a request to clarify as approval.
+Apply the [human-only test](../decisions.md) before escalating optional questions.
+Return decisions as `ask` for the starting agent to relay, never interview the
+user in a worker thread. Accept details from the original chat via the answer's
+`reason`. Wait for the actual answer. Clarification grants no approval.

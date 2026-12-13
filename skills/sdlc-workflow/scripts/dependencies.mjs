@@ -1,7 +1,7 @@
 // Direct routes plus the setup and compatibility skills used by those routes.
 export const groups = {
   core: [
-    'engineering-principles', 'ponytail', 'ponytail-review', 'thermos',
+    'chief-of-staff', 'engineering-principles', 'ponytail', 'ponytail-review', 'thermos',
     'thermo-nuclear-review', 'thermo-nuclear-code-quality-review',
     'code-review', 'codebase-design', 'setup-ts-deep-modules', 'grilling', 'improve-codebase-architecture',
     'openspec-ff-change', 'openspec-continue-change', 'openspec-apply-change',
@@ -26,6 +26,7 @@ export const sources = {
   'emilkowalski/skills': ['emil-design-eng','choreograph'],
   'pbakaus/impeccable': ['impeccable'],
   'mattpocock/skills': [
+    'chief-of-staff',
     'code-review', 'codebase-design', 'setup-ts-deep-modules', 'grilling', 'improve-codebase-architecture',
     'wayfinder', 'research', 'domain-modeling', 'prototype', 'setup-matt-pocock-skills', 'triage',
     'diagnosing-bugs', 'grill-with-docs', 'handoff', 'retro', 'tdd', 'writing-for-agents',
