@@ -6,7 +6,7 @@ relative to the project. Names and tools are repository choices.
 
 | Establish | Evidence to find |
 | --- | --- |
-| Scope | Named base and branch, one checkout per independent session, current worktree inventory and ownership |
+| Scope | Base ref, branch naming policy, one checkout per independent session, current worktree inventory and ownership |
 | Creation | What the host hook already does, manual equivalent, working directory, prerequisites, install and safe resume |
 | Configuration | Generated files, overwrite behavior, identity source, collision handling, secret sources without values |
 | Isolation | Ports, URLs, credentials, databases, queues, storage, containers and test resources scoped to this checkout |
@@ -28,6 +28,7 @@ lifecycle script or add dependencies to fill a gap. If safe isolation is
 unavailable, serialize affected work or use an explicitly agreed existing
 checkout. Do not prepare shared state as if isolated.
 
-Once supported, use [lifecycle](lifecycle.md) for the requested operation only.
+For new branches, [resolve names](lifecycle.md#bind-names-and-ownership) before creation.
+Use only the lifecycle steps the project requires.
 A pre-provisioned T3 worktree, helper or resume reuses its environment.
 Require fresh explicit approval before any destructive reset or deletion.

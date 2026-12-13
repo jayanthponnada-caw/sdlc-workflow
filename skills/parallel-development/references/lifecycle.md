@@ -1,21 +1,25 @@
 ## Bind names and ownership
 
-Choose one lowercase kebab-case work name. Use it for the worktree directory,
-branch suffix after the repository's required namespace, and any new workflow
-session name. For example: session and worktree `request-search`, branch
-`codex/request-search`, Compose project `example-request-search`. Resolve a
-collision once and apply the same suffix to every new name. Project names must
-be unique on the selected Docker daemon, including stopped stacks and retained
-volumes. A readable name is not proof of ownership. Preserve an existing checkout's
-bound identity; derive new named-checkout identities from their branch suffixes.
+Keep an existing branch and checkout on resume. For a new branch, honor the
+user's requested name and the repository's documented rules. If they conflict,
+resolve that choice before creation. Otherwise follow a clear local convention
+from the runbook, branch checks or recent branches. Without one, use a short
+descriptive name such as `request-search`. Never add a prefix for the agent or
+harness. Validate the candidate with `git check-ref-format --branch <name>` and
+check existing refs and worktrees for collisions. Never reset a branch to reuse it.
 
-Use the user-selected base ref or the repository's documented base. Inspect the
-source's dirty state and existing worktree assignments; uncommitted changes are
-not automatically included in a new worktree. Preserve them and clarify inclusion
-when it matters. Create the branch and worktree together with argument-safe Git
-commands. For an authorized example: `git worktree add -b codex/request-search
-../example.worktrees/request-search develop`. Execute subsequent commands with
-the new root as the explicit working directory.
+Use a separate lowercase kebab-case session slug. Reuse it for a new worktree
+directory when allowed. A ticket or namespace in a branch need not appear in
+the slug. Follow the repository's allocator for environment identities. Check
+collisions across stopped stacks and retained volumes when using Compose.
+Preserve assigned identities on resume.
+
+Use the agreed base or the repository's documented base. Inspect dirty state
+and worktree assignments. Uncommitted changes stay in the original checkout.
+Clarify inclusion when it matters. For an authorized manual checkout, pass
+the resolved names as separate arguments to
+`git worktree add -b <branch> <directory> <base-ref>`. Run later commands
+from that checkout.
 
 An app may have already created a detached or mechanically named worktree.
 Establish a named branch before persistent environment allocation. Reuse the
@@ -23,14 +27,14 @@ assigned checkout rather than creating a nested worktree. If exact directory
 naming is required, arrange it before starting work; do not move an active
 app-managed checkout behind the app. Preserve existing session bindings on resume.
 
-Record the absolute worktree root, branch, base revision, owner, Compose project,
-environment descriptor, endpoint map and process handles in the existing task
+Record the absolute worktree root, branch, base revision, owner and any applicable
+environment identifiers, endpoints and process handles in the existing task
 record. Record references to secrets, not secret values. Use atomic allocation
 where the repository supports it; observing a free slot or port is not a reservation.
 
 ## Prepare only the services needed
 
-Install locked dependencies separately in each worktree. Reuse package-download
+When the repository requires it, install locked dependencies per worktree. Reuse package-download
 caches, not installed dependency directories or mutable build outputs. A setup
 hook should be bounded: dependency preparation and announced regeneration from
 the project's local template are appropriate when the runbook defines that

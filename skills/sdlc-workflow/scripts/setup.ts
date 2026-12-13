@@ -1,6 +1,6 @@
 // Read-only preflight. The coordinator resolves human choices and live session ownership.
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
@@ -47,7 +47,10 @@ function inspect(root: string) {
     ...(!["GLOSSARY.md","GLOSSARY-MAP.md","CONTEXT.md","CONTEXT-MAP.md"].some(has) ? ["glossary"] : []),
   ];
   if (missing.length) actions.push("Check custom paths, then setup-matt-pocock-skills for unresolved guidance: "+missing.join(", "));
-  if (!has("openspec")) actions.push("Confirm OpenSpec project initialization before spec work.");
+  if (!has("openspec")) actions.push("Initialize OpenSpec after binding the target checkout and checking repository rules.");
+  else if (!["openspec", "openspec/changes", "openspec/specs"].every(path =>
+    lstatSync(join(root,path), {throwIfNoEntry:false})?.isDirectory()
+  )) actions.push("Inspect incomplete or linked OpenSpec paths before spec work. Preserve existing files.");
   const branch = git("symbolic-ref","--short","HEAD");
   if (!branch) actions.push("Bind a named branch before launch.");
   const origin = git("remote","get-url","origin")?.match(/^(?:https:\/\/|git@|ssh:\/\/git@)github\.com[:/]([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/i)?.[1];

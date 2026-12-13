@@ -29,3 +29,7 @@ if (cli.status !== 0) {
   console.error('Missing or invalid skills:', missing.join(', '));
   process.exitCode = 2;
 } else console.log('SDLC dependencies ready. OpenSpec', cli.stdout.trim());
+
+if (process.exitCode && missing.length) {
+  console.error('For first setup, ask your agent to run the install and setup prompt in sdlc-workflow/references/init.md.');
+}

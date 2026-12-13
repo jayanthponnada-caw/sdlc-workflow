@@ -1,11 +1,11 @@
 ---
 name: parallel-development
-description: Prepare and operate isolated Git worktrees and parallel Docker Compose environments for independent sessions or service-backed tests. Use before initial worktree creation, environment setup, data reset, or owned-service cleanup; subagents inherit their session environment.
+description: Prepare and operate isolated Git worktrees and repository-specific development environments for independent sessions or service-backed tests. Use before initial worktree creation, environment setup, data reset, or owned-service cleanup; subagents inherit their session environment.
 ---
 
 # Parallel development
 
-Make concurrent work independent in source, mutable runtime state, and lifecycle.
+Follow the repository’s branch and environment conventions. Apply Compose guidance only to repositories using Compose.
 Repository commands and environment schemas remain the
 implementation authority. A worktree isolates files, not databases or processes.
 

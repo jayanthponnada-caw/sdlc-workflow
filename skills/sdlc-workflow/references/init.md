@@ -1,22 +1,42 @@
 # Setup and readiness
 
-Installation is per user. Repository setup is per project. Session choices are separate.
-Run `npx -y github:jayanthponnada-caw/sdlc-workflow` to install or refresh with Node 24+, npm and Git.
-This updates the user skill root, T3 definition and OpenSpec CLI. It initializes
-missing OpenSpec projects and offers UI and tracker setup when appropriate.
-Never enable Labs, create external issues or provision services during installation.
+Install once with Node 24+, npm and Git. The Skills CLI installs the entry point
+and updater globally. It does not execute the scripts.
+
+```sh
+npx skills@latest add jayanthponnada-caw/sdlc-workflow --skill sdlc-workflow -g -y
+```
+
+In the target checkout use this prompt for first setup or a later refresh.
+
+```text
+$sdlc-workflow Install or update the workflow and its dependencies, then set up this repository. Ask about missing choices and stop before starting work.
+```
 
 ## Check or update this installation
 
-Resolve the script from the active skill. For a version check use
-`node scripts/install.mjs --check`. Exit 0 means current, 2 means changes available,
-1 means the check failed. This compares the complete installation against upstream.
-For an update request run `node scripts/install.mjs --no-project` directly. It checks
-before applying changes and backs up replaced files. Use the same script without
-the flag only when project setup is requested. For noninteractive agent runs pass
---no-input and follow up on project decisions with the relevant setup skill.
-Never overwrite a live workflow during an active session. Reopen the installed
-entry point after updating. Do not start delivery for an installation request.
+Read the target repository's rules before writes. Resolve script paths from the
+installed skill and keep the checkout root as the working directory.
+
+- **Install or update with project setup** (including the prompt above) → run
+  `node "<skill>/scripts/install.mjs" --no-input` once. Add confirmed UI arguments
+  if supplied. After the script, complete the first-use routes below with the
+  user. Resolve repository guidance, private paths and UI context where relevant.
+  Check the parallel runbook without creating a worktree or starting services.
+- **Update only** → run `node "<skill>/scripts/install.mjs" --no-project`.
+- **Version check only** → run `node "<skill>/scripts/install.mjs" --check`.
+  Exit 0 means current, 2 means changes available, 1 means the check failed.
+- **Repository setup only** → use the readiness checks below. Skip global
+  updates when the dependencies are present. For a read-only question or
+  readiness check, report gaps without installing anything.
+
+The updater compares before replacing managed global skills and backs up prior
+versions. Never replace a live workflow during a session. Reopen the refreshed
+global entry point and recheck readiness after installation. If a project-local
+copy shadows it, report the conflict and use the global path for the rest of setup.
+Never delete or overwrite a project-local copy automatically. Stop after an
+installation or setup-only request. Never enable Labs, publish issues or
+provision services during setup.
 
 ## Start or check a project
 
@@ -26,6 +46,11 @@ Run these from its root with paths resolved from this skill:
 1. `node scripts/init-skills.mjs --check` with --parallel before environment work,
    --map before mapping, --frontend for UI. --all audits the complete installation.
    Exit 2 names missing skills. Exit 1 indicates a CLI or argument problem.
+   If a session lacks companions or OpenSpec, explain
+   the global changes and use the update-only route when authorized. Otherwise
+   offer the setup prompt after confirming the checkout. Resolve other errors
+   at their source. Reuse passing checks in this session. Before dispatch,
+   confirm all required dependencies passed.
 2. `node scripts/setup.ts` with the same scope flags. Pass --t3-host when the
    active harness identifies itself as T3 without T3CODE_THREAD_ID. For a human
    override pass --driver goal or --driver t3. No mode question. A CLI on PATH
@@ -47,8 +72,11 @@ Run these from its root with paths resolved from this skill:
 - GitHub → reconcile the exact owner/repo and access. Use the selected remote if
   different from origin. Check canonical triage and Wayfinder labels when relevant.
   Missing CLI or authentication blocks only dependent work. Never migrate local history.
-- OpenSpec → [project entry](../../openspec/SKILL.md). If missing, settle project
-  initialization under repository policy. Keep companion skills global.
+- OpenSpec → [project entry](../../openspec/SKILL.md). For project setup or a new session,
+  confirm the target checkout first. When repository rules allow, initialize
+  missing OpenSpec there with `node "<skill>/scripts/project.ts" --no-input --no-ui`.
+  Recheck readiness and keep companion skills global. Preserve incomplete projects
+  for review. Never write to a base checkout just to prepare a different worktree.
 - New checkout or services → [parallel setup](../../parallel-development/references/setup.md)
   before provisioning. Reuse the T3 creation hook and the same environment on resume.
 - Confirmed UI → after binding, run [Impeccable](../../impeccable/SKILL.md)'s context

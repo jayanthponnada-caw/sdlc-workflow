@@ -271,15 +271,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </section>
 <section class="chapter" id="start" aria-labelledby="start-title">
 <div><h2 id="start-title">Try it yourself.</h2>
-<p>Run the same command in your repository to install or update. Then choose a prompt for your coding agent.</p></div>
+<p>Run Install once in your terminal. Open your repo in your agent and paste the Setup prompt. Reuse Setup for updates.</p></div>
 <div class="prompt-panel">
 <div class="tabs" role="group" aria-label="Install or choose a prompt">
-<button aria-pressed="true">Install</button><button aria-pressed="false">Start</button>
+<button aria-pressed="true">1. Install</button><button aria-pressed="false">2. Setup</button>
+<button aria-pressed="false">Start</button>
 <button aria-pressed="false">Resume</button>
 <button aria-pressed="false">Checks</button>
 </div>
 <div class="card">
-<pre id="prompt" aria-live="polite">npx -y github:jayanthponnada-caw/sdlc-workflow</pre>
+<pre id="prompt" aria-live="polite">npx skills@latest add jayanthponnada-caw/sdlc-workflow --skill sdlc-workflow -g -y</pre>
 <div class="copyline"><span role="status" id="status"></span><button class="button" id="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></svg><span id="copy-label">Copy command</span></button></div>
 </div>
 </div>
@@ -292,7 +293,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <p><b>Lite</b> suits local fixes. Inspect the flow and run only missing or invalidated functional tests. Skip full suites and stress tests.</p>
 <p><b>Full</b> adds the agreed repository checks in Phase 4 for wider changes, such as new access rules. Phase 3 always stays Lite.</p></details>
 <details name="help"><summary>What do I need?</summary>
-<p>Start with Git, Node.js 24+ and npm. The installer refreshes the skills and OpenSpec, preserves existing project files and asks for missing UI context. GitHub work needs a signed-in GitHub CLI.</p></details>
+<p>Start with Git, Node.js 24+ and npm. The Skills CLI installs the skill and updater. Setup refreshes the dependencies, initializes OpenSpec and asks for missing project choices. GitHub work needs a signed-in GitHub CLI.</p></details>
 </div>
 </section>
 </main>
@@ -436,6 +437,7 @@ const output=document.getElementById('prompt');
 const statusText=document.getElementById('status');
 const prompts=[
   output.textContent,
+  "$sdlc-workflow Install or update the workflow and its dependencies, then set up this repository. Ask about missing choices and stop before starting work.",
   '$sdlc-workflow Export the filtered report as a CSV file. Ask me to choose Lite or Full verification at setup.',
   '$sdlc-workflow Resume the report-export session. Check for an active run and continue from the last confirmed phase. Keep my verification choice.',
   '$sdlc-workflow Switch main Phase 4 to Lite for the report-export session. Reuse valid results and run only missing or invalidated functional checks.'

@@ -37,9 +37,14 @@ test('deploy once, skip equal trees and retain the previous local version', t =>
   assert.equal(readFileSync(join(backup,'skill','SKILL.md'),'utf8'),'initial');
 });
 
-test('all entry points share the install and update command', () => {
-  for (const file of ['README.md','docs/index.html','skills/sdlc-workflow/references/init.md'])
-    assert.ok(readFileSync(file,'utf8').includes('npx -y github:'+repository));
+test('the Skills CLI command and follow-up prompt agree across all entry points', () => {
+  const command='npx skills@latest add '+repository+' --skill sdlc-workflow -g -y';
+  const prompt='$sdlc-workflow Install or update the workflow and its dependencies, then set up this repository. Ask about missing choices and stop before starting work.';
+  for (const file of ['README.md','docs/index.html','skills/sdlc-workflow/references/init.md']) {
+    const text=readFileSync(file,'utf8');
+    assert.ok(text.includes(command),file);
+    assert.ok(text.indexOf(prompt)>text.indexOf(command),file);
+  }
 });
 
 test('frontmatter uses the full skill name', () => {

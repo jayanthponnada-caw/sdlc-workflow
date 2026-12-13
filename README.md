@@ -4,29 +4,49 @@
 
 Give a coding agent six phases for delivering a change. The skill guides engineering decisions. A T3 workflow handles checkpoints and waits when available. Other harnesses use goal mode.
 
-## Install or update
+## Install with the Skills CLI
 
-Run this from the Git checkout you want to work in. **Use the same command every time.**
+**1. Run this once in your terminal.** It installs the SDLC Workflow skill and its updater globally so you can use them across repositories.
 
 ```sh
-npx -y github:jayanthponnada-caw/sdlc-workflow
+npx skills@latest add jayanthponnada-caw/sdlc-workflow --skill sdlc-workflow -g -y
 ```
 
-The command runs the GitHub project directly. No npm publication is needed. Review the [installer](skills/sdlc-workflow/scripts/install.mjs) and [upstream sources](skills/sdlc-workflow/scripts/dependencies.mjs) before running code from a new source. The installer follows upstream releases, so reruns may change installed code.
+**2. Open your repository in your coding agent and paste this prompt.** Refresh the agent's skill list first if needed.
+
+```text
+$sdlc-workflow Install or update the workflow and its dependencies, then set up this repository. Ask about missing choices and stop before starting work.
+```
+
+**For future updates, reuse the prompt.** The Skills CLI installs the selected skill. The prompt runs its bundled installer to fetch the current workflow, companion skills, T3 definition and OpenSpec CLI. The updater replaces only changed skill folders and files. Project-local skills stay untouched. Check for an older local copy if your agent keeps loading a different version.
+
+### First use in another repository
+
+Start with the task you want to do. The agent checks the new checkout, follows its instructions, and handles missing setup as needed. It asks for decisions such as issue tracker permissions or UI context. It reuses existing configuration and checks the repository's runbook before creating an environment. Starting a session doesn't trigger a global upgrade.
+
+### What the installer manages
+
+Review the [installer](skills/sdlc-workflow/scripts/install.mjs) and [upstream sources](skills/sdlc-workflow/scripts/dependencies.mjs) before running code from a new source. Finish active runs before updating.
 
 You need **Node.js 24+, npm with npx, Git and network access**. Use a writable npm global prefix on PATH. GitHub Issues and Wayfinder also need the GitHub CLI and a signed-in account. T3 is optional.
 
 1. The installer stages the selected upstream skills using the [Skills CLI](https://github.com/vercel-labs/skills). It reads the single T3 skill from its official GitHub source. It validates names before replacing installed files.
-2. It checks all managed skill directories under `~/.agents/skills` and the T3 definition at `~/.t3/workflows/sdlc-workflow.ts` or the configured `T3CODE_WORKFLOWS` directory. It replaces changed directories in full and keeps the old versions under `~/.agents/sdlc-backups/`. Unrelated skills stay in place. Finish active runs before updating.
+2. It checks all managed skill directories under `~/.agents/skills` and the T3 definition at `~/.t3/workflows/sdlc-workflow.ts` or the configured `T3CODE_WORKFLOWS` directory. It replaces changed directories in full and keeps the old versions under `~/.agents/sdlc-backups/`. Unrelated skills stay in place.
 3. It installs or updates `@fission-ai/openspec` globally via npm and initializes a missing OpenSpec project with the default spec-driven schema. No extra project-local skill copies are generated. An empty folder can be initialized. Incomplete projects with existing files are left for review.
 4. It verifies the Impeccable engine, reuses product context, or prompts for missing UI facts. It writes a new `PRODUCT.md` only with supplied answers. It never overwrites existing product or design files.
 5. For an unconfigured single-context GitHub project, it can offer a preview of the Matt Pocock guidance and ask separately before creating labels. Existing or custom setups stay intact. For unresolved choices, follow the printed guidance with your agent.
 
 Outside a Git checkout only the global installation runs. If a harness caches skills, refresh it after installation. In a harness without automatic discovery, point the agent at `~/.agents/skills/sdlc-workflow/SKILL.md`.
 
-### Optional arguments
+### Terminal alternative
 
-Append these to the same command. No flags are needed for normal interactive use.
+For a single terminal command that installs or updates everything and runs project setup, use this from your Git checkout.
+
+```sh
+npx -y github:jayanthponnada-caw/sdlc-workflow
+```
+
+Append the following options to this command when needed.
 
 | Option | Effect |
 | --- | --- |
@@ -90,10 +110,10 @@ The [manifest](skills/sdlc-workflow/scripts/dependencies.mjs) lists every manage
 - GitHub Issues holds new shared work and Wayfinder maps. Configure the target and permissions before publishing.
 - OpenSpec owns executable specifications and changes under `openspec/`.
 - Keep execution records, preferences, delegation and evidence in `.scratch/<session>/`. Ignore new execution and evidence paths. Check existing Git tracking before storing private data. The installer never migrates past sessions.
-- [Parallel development setup](skills/parallel-development/references/setup.md) checks the repository runbook before creating any environment. Helpers reuse the session environment.
+- [Parallel development setup](skills/parallel-development/references/setup.md) checks the repository runbook before creating any environment. Branch names follow your explicit choice and the repository's rules. With no convention, use a short task name without a prefix. Helpers reuse the session environment. If the project cannot isolate services, run the affected work in sequence.
 
 ## Maintain this project
 
 Edit `skills/` here. Run `npm test`, then `node skills/sdlc-workflow/scripts/install.mjs --no-project` to install local changes and refresh upstream dependencies. Review and push to the default branch to distribute changes. GitHub Pages serves `docs/` directly. The standalone page has no build step.
 
-[Find SDLC Workflow on Skills.sh](https://www.skills.sh/jayanthponnada-caw/sdlc-workflow/sdlc-workflow). The discovery command is `npx skills add jayanthponnada-caw/sdlc-workflow --skill sdlc-workflow`. It installs only the selected skill. Use the GitHub command at the top for the complete installation and updates.
+[Find SDLC Workflow on Skills.sh](https://www.skills.sh/jayanthponnada-caw/sdlc-workflow/sdlc-workflow).

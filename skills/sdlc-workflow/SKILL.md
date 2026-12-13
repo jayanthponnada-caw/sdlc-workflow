@@ -1,6 +1,6 @@
 ---
 name: sdlc-workflow
-description: Start or resume six-phase software delivery from an initiative, issue, baseline or OpenSpec milestone. Use for SDLC planning, delivery, review, verification, T3 workflow control or native goal mode.
+description: Install, update or set up SDLC Workflow in a repository. Start or resume six-phase software delivery from an initiative, issue, baseline or OpenSpec milestone. Use for SDLC planning, delivery, review, verification, T3 workflow control or native goal mode.
 ---
 
 # SDLC workflow
@@ -10,8 +10,7 @@ The coordinator uses repository rules, evidence and selected skills to decide wh
 
 ## Installation and updates
 
-For setup, version checks or updates use the [installed updater](references/init.md#check-or-update-this-installation).
-Run the local script and stop before starting a delivery session.
+After a Skills CLI install, use the [setup prompt and updater](references/init.md) for dependencies and project setup. For install, update or setup requests, follow the matching route there and stop before delivery. On first use in another checkout, handle missing project setup without a routine global update.
 
 ## Choose the driver
 
