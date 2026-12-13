@@ -21,10 +21,11 @@ Only the workflow's execution agent runs [one turn](references/execution/step.md
 The starting agent follows [run controls](references/execution/workflow.md) for an
 existing T3 run. Honor the recorded driver and reconcile ownership [before transfer](references/execution/workflow.md#resume-or-switch).
 
-For a new session follow [setup](references/init.md) once. Choose silently. Do not ask a driver question.
+For a new session follow [setup](references/init.md) once. Default silently to
+[goal mode](references/execution/goal.md), including inside T3. Stay in the
+starting chat and show the [phase checklist](references/communication.md).
 
-- In T3 with a reachable workflow use [run controls](references/execution/workflow.md). Otherwise use [goal mode](references/execution/goal.md).
-- An explicit goal request always selects goal. An explicit T3 request outside T3 triggers a short warning about the connected server and separate thread. Use T3 if reachable and the same checkout is registered. If unavailable, explain the blocker and offer goal mode. Never silently override an explicit request.
+- Only an explicit request for a T3 workflow uses [run controls](references/execution/workflow.md). Outside T3 warn about the separate server and thread. If unavailable, explain why and offer goal mode.
 - For engine changes read [T3 authoring](../t3-workflows/SKILL.md).
 For a question about a phase, skill or preference, summarize the matching route without starting work.
 

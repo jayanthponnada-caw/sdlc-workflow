@@ -3,17 +3,27 @@
 ## Start
 
 Read the repo instructions and [binding rules](../session-workspace.md#bind-the-checkout-and-session).
-Resolve a single named branch and checkout before launch. Include the agreed
-checkout choice and any existing grants in the brief. Follow repository setup policy. Use the same registered T3 project root. Verify it is the selected
-checkout with `git rev-parse --show-toplevel`. Resolve the session slug, original
+Use only on explicit request. Start from the original registered project root.
+Verify it with `git rev-parse --show-toplevel`. Include the agreed checkout
+choice and any existing grants in the brief. Resolve the session slug, original
 request, GitHub target and permissions. Never silently attach a fresh agent to
 unrelated in-progress work. Reuse the [readiness](../init.md) probe and check for an existing driver.
 Outside T3, only an explicit T3 request permits a remote handoff. Warn once
 that the workflow runs on the connected T3 server and may lack this checkout
 or thread context. Confirm server and checkout equivalence from evidence.
-An accessible CLI alone does not establish that a particular definition is loaded.
-If an automatic launch is definitively rejected before a run exists, use goal
-mode. On an ambiguous response, reconcile the idempotency key first.
+Confirm the project has a usable provider and version 5 is loaded before
+delivery. An accessible CLI alone does not establish either condition.
+On an ambiguous response, reconcile the idempotency key first.
+
+- Root checkout → run the commands below unchanged.
+- New isolated checkout → append `--worktree` to both commands. Use the
+  selected local branch at HEAD. Check that project skills and setup hooks
+  are available on that base. T3 creates one worktree and chooses its branch
+  under this project on **run** only. Verify the hook result and actual
+  target before writes. Never infer push permission for a generated branch.
+- Existing linked checkout or exact branch naming required → offer goal mode.
+  Never register another project, switch to the root for edits or create a
+  replacement worktree. Resume a live workflow by run ID.
 
 Run from that checkout with Node 24 or newer. The launcher handles Windows CLI
 quoting. Use the installed launcher from the chosen scope. For a project installation,
@@ -57,6 +67,6 @@ answered in T3, honor that answer. Verify the next state and never start a secon
   Verify the terminal state before recording `Driver: released` in the local
   record. Reconcile interrupted effects and reuse the same session and GOAL.
   Set Driver to the new run ID or `goal`. Never release on a network timeout.
-- Missing definition or disabled feature before launch → native fallback.
+- Missing definition or disabled feature before launch → offer goal mode.
   A workflow failure after launch needs diagnosis. Check the selected run and
   loaded version before changing a workflow with unfinished runs.

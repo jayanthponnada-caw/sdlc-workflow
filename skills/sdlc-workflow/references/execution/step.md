@@ -4,6 +4,8 @@ Read [SDLC workflow](../../SKILL.md) in workflow mode. Its gates,
 permissions, correction rules and source ownership govern each turn. Never
 launch another driver, provision a checkout or switch branches. Check the actual
 root, branch, session and existing driver against the brief before writes.
+When T3 created this worktree, verify the setup hook and branch first. Preserve
+the existing environment and relay any missing authorization via `ask`.
 
 - Bootstrap only when new. Reconcile any partial writes and existing GitHub
   issue first. Record the exact run ID as Driver in the local runtime record.

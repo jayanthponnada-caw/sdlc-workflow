@@ -54,12 +54,12 @@ Run these from its root with paths resolved from this skill:
    at their source. Reuse passing checks in this session. Before dispatch,
    confirm all required dependencies passed.
 2. `node scripts/setup.ts` with the same scope flags. Pass --t3-host when the
-   active harness identifies itself as T3 without T3CODE_THREAD_ID. For a human
-   override pass --driver goal or --driver t3. No mode question. A CLI on PATH
-   alone does not mean this is a T3 session. A known run or existing driver wins
+   active harness identifies itself as T3 without T3CODE_THREAD_ID. Default and
+   --driver auto select goal even in T3. Pass --driver t3 only on explicit request.
+   No mode question. A known run or existing driver wins
    until ownership is reconciled. Use --driver bound to skip selection inside a run.
    On explicit T3 outside T3 relay the warning before any handoff. Exit 2 means
-   requested T3 unavailable. Automatic fallback requires no prior live or uncertain run.
+   requested T3 unavailable. Reconcile any live or uncertain run before switching.
 3. Resolve only the actions required for the selected work. Paths are hints.
    Verify actual contents, project-specific alternatives and inherited guidance.
    For a setup-only request report confirmed readiness and unresolved decisions,

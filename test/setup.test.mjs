@@ -15,6 +15,17 @@ function checkout(t) {
   return root;
 }
 
+test('new sessions use goal mode even inside T3, while bound sessions keep their driver', t=>{
+  const cwd=checkout(t);
+  const script=resolve('skills/sdlc-workflow/scripts/setup.ts');
+  const probe=(...args)=>JSON.parse(execFileSync(process.execPath,[script,...args],{
+    cwd,encoding:'utf8',env:{...process.env,T3CODE_THREAD_ID:'test'},
+  })).driver;
+  assert.equal(probe(),'goal');
+  assert.equal(probe('--t3-host','--driver','auto'),'goal');
+  assert.equal(probe('--driver','bound'),'bound');
+});
+
 test('wiki setup is checkout-local, read-only during probes and preserves existing notes', t=>{
   const root=checkout(t), index=join(root,'.scratch','wiki','index.md');
   const setup=()=>wikiStatus(root,{initialize:true});

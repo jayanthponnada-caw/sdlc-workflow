@@ -3,7 +3,7 @@
 ## Setup and changes
 
 Before Phase 0 of a new session, ask once unless the human already chose.
-Bundle with other setup decisions. In T3 return `ask` to the starting agent.
+Bundle with other setup decisions. In workflow mode return `ask` to the starting agent.
 In both modes use the [original chat](communication.md). Recommend one option
 first and explain why.
 

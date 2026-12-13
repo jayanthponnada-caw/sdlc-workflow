@@ -2,7 +2,7 @@
   "name": "sdlc-workflow",
   "version": "1.0.0",
   "private": true,
-  "description": "Six-phase software delivery for coding agents, with a T3 workflow and goal-mode fallback.",
+  "description": "Six-phase software delivery for coding agents in goal mode or an optional T3 workflow.",
   "type": "module",
   "bin": {
     "sdlc-workflow": "skills/sdlc-workflow/scripts/install.mjs"

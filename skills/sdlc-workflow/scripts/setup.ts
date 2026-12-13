@@ -21,7 +21,7 @@ const host = !!(values["t3-host"] || process.env.T3CODE_THREAD_ID);
 const warnings: string[] = [];
 function driver() {
   if (values.driver === "bound") return "bound";
-  if (values.driver === "goal" || (!host && values.driver === "auto")) return "goal";
+  if (values.driver !== "t3") return "goal";
   if (!host) warnings.push("Outside T3, a workflow runs on the connected T3 server in its own thread. Confirm it has this project and checkout.");
   const dir = process.env.T3CODE_WORKFLOWS || join(homedir(), ".t3", "workflows");
   const list = process.platform === "win32"
@@ -30,7 +30,6 @@ function driver() {
   if (existsSync(join(dir, "sdlc-workflow.ts")) && list) {
     try { if (Array.isArray(JSON.parse(list))) return "t3"; } catch { /* unusable response */ }
   }
-  if (values.driver === "auto") return "goal";
   warnings.push("Cannot confirm the T3 CLI, enabled server and workflow file. Verify the target server or explicitly choose goal mode.");
   return "unavailable";
 }

@@ -27,7 +27,9 @@ Existing local sessions retain their original issues, maps and proof in place.
 Infer `start` or `resume` from human context; no command form or skill name is
 required.
 
-Settle the checkout before launching T3. The run inherits that decision.
+Settle the checkout choice before launch. In goal mode bind the checkout here.
+For an explicit T3 run with a new worktree, [let T3 create it](execution/workflow.md#start)
+under the original project. Never pre-create or register a second project.
 Inside a run, a mismatch blocks writes until reconciled. Never provision again.
 For a new session reuse an explicit choice. Otherwise ask: “Should I make a separate repository copy in a new worktree and branch,
 based on the branch open now?” Offer

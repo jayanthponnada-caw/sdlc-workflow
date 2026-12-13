@@ -2,7 +2,7 @@
 
 [Interactive guide](https://jayanthponnada-caw.github.io/sdlc-workflow/) · [Skill entry point](skills/sdlc-workflow/SKILL.md) · [Setup and updates](skills/sdlc-workflow/references/init.md)
 
-Give a coding agent six phases for delivering a change. The skill guides engineering decisions. A T3 workflow handles checkpoints and waits when available. Other harnesses use goal mode.
+Give a coding agent six phases for delivering a change. Goal mode is the default everywhere, including T3. Ask for a T3 workflow when you want its durable checkpoints and waits.
 
 ## Get started
 
@@ -89,7 +89,9 @@ The installed agent entry point routes updates to `scripts/install.mjs`. It chec
 
 Stay in the chat where you started. That agent uses Chief of Staff to coordinate helpers and bring you progress, blockers and results. Helpers can delegate smaller tasks within the same limits. After setup, routine decisions stay with the team. The starting agent uses your environment’s question tool when available for [decisions that need you](skills/sdlc-workflow/references/decisions.md).
 
-In T3, enable **Settings → Labs → Workflows**, connect the CLI and register the checkout. The skill silently selects T3 when available. Outside T3 it uses a native goal or the saved prompt. Explicit requests win. A forced T3 launch from another harness requires a warning and a reachable server with the same checkout. Resume honors the current owner to avoid duplicate runs.
+The starting chat shows a six-phase checklist in the host's task panel or in chat. Goal mode uses a native goal or the saved prompt after planning. Resuming keeps the existing driver.
+
+For an optional T3 run, enable **Settings → Labs → Workflows**, connect the CLI and say `$sdlc-workflow Use a T3 workflow for this task.` Follow named steps in **Open workflows → All runs**. T3 hides workflow agent threads from the sidebar. Use the original project with its root checkout or let T3 create a new worktree there. For an existing linked checkout, stay in goal mode. See [run controls](skills/sdlc-workflow/references/execution/workflow.md).
 
 | Phase | Outcome |
 | --- | --- |
