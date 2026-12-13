@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { groups, bundled, supportsOpenSpec } from './dependencies.mjs';
+import { groups, bundled, supportsOpenSpec, skillName } from './dependencies.mjs';
 
 const flags = new Set(process.argv.slice(2));
 if ([...flags].some(f => !['--check', '--all', '--parallel', '--frontend', '--map'].includes(f))) {
@@ -15,8 +15,7 @@ const skills = flags.has('--all') ? bundled : Object.entries(groups)
 const missing = skills.filter(name => {
   const file = fileURLToPath(new URL('../../' + name + '/SKILL.md', import.meta.url));
   if (!existsSync(file)) return true;
-  const metadata = readFileSync(file, 'utf8').split(/^---\s*$/m)[1];
-  return metadata?.match(/^name:\s*["']?([\w-]+)/m)?.[1] !== name;
+  return skillName(readFileSync(file, 'utf8')) !== name;
 });
 const win = process.platform === 'win32';
 const cli = spawnSync(win ? process.env.ComSpec : 'openspec', win ? ['/d', '/c', 'openspec --version'] : ['--version'], { encoding: 'utf8' });

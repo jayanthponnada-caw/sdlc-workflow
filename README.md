@@ -18,7 +18,7 @@ You need **Node.js 24+, npm with npx, Git and network access**. Use a writable n
 
 1. The installer stages the selected upstream skills using the [Skills CLI](https://github.com/vercel-labs/skills). It reads the single T3 skill from its official GitHub source. It validates names before replacing installed files.
 2. It checks all managed skill directories under `~/.agents/skills` and the T3 definition at `~/.t3/workflows/sdlc-workflow.ts` or the configured `T3CODE_WORKFLOWS` directory. It replaces changed directories in full and keeps the old versions under `~/.agents/sdlc-backups/`. Unrelated skills stay in place. Finish active runs before updating.
-3. It installs or updates `@fission-ai/openspec` globally via npm and initializes a missing OpenSpec project with the default spec-driven schema. No extra project-local skill copies are generated. Existing OpenSpec folders are preserved.
+3. It installs or updates `@fission-ai/openspec` globally via npm and initializes a missing OpenSpec project with the default spec-driven schema. No extra project-local skill copies are generated. An empty folder can be initialized. Incomplete projects with existing files are left for review.
 4. It verifies the Impeccable engine, reuses product context, or prompts for missing UI facts. It writes a new `PRODUCT.md` only with supplied answers. It never overwrites existing product or design files.
 5. For an unconfigured single-context GitHub project, it can offer a preview of the Matt Pocock guidance and ask separately before creating labels. Existing or custom setups stay intact. For unresolved choices, follow the printed guidance with your agent.
 
@@ -96,4 +96,4 @@ The [manifest](skills/sdlc-workflow/scripts/dependencies.mjs) lists every manage
 
 Edit `skills/` here. Run `npm test`, then `node skills/sdlc-workflow/scripts/install.mjs --no-project` to install local changes and refresh upstream dependencies. Review and push to the default branch to distribute changes. GitHub Pages serves `docs/` directly. The standalone page has no build step.
 
-The Skills.sh discovery command is `npx skills add jayanthponnada-caw/sdlc-workflow --skill sdlc-workflow`. It installs only the selected skill. Use the GitHub command at the top for the complete installation and updates.
+[Find SDLC Workflow on Skills.sh](https://www.skills.sh/jayanthponnada-caw/sdlc-workflow/sdlc-workflow). The discovery command is `npx skills add jayanthponnada-caw/sdlc-workflow --skill sdlc-workflow`. It installs only the selected skill. Use the GitHub command at the top for the complete installation and updates.

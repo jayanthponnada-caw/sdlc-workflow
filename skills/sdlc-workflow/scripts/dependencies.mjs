@@ -34,3 +34,10 @@ export const sources = {
 export const repository = 'jayanthponnada-caw/sdlc-workflow';
 export const supportsOpenSpec = version => /^\d+\.\d+\.\d+$/.test(version) &&
   version.localeCompare('2.4.1', 'en', {numeric: true}) >= 0;
+
+
+export function skillName(text) {
+  const header = text.split(/^---\s*$/m)[1];
+  const value = header?.match(/^name:[ \t]*(.*)$/m)?.[1].trim();
+  return value?.replace(/^(["'])(.*)\1$/, '$2');
+}

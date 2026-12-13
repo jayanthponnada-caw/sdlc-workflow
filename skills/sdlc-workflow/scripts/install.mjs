@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { isAbsolute, join, resolve } from 'node:path';
+import { delimiter, isAbsolute, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { bundled, owned, repository, sources, supportsOpenSpec } from './dependencies.mjs';
 import { changesFor, deploy, executable, validateSkill } from './deploy.mjs';
@@ -25,6 +25,10 @@ if (flags.help) {
   process.exit(0);
 }
 if (+process.versions.node.split('.')[0] < 24) throw Error('Use Node.js 24 or newer.');
+// npx prepends the caller's node_modules/.bin folders, which can mask a
+// global OpenSpec install. Keep global toolchain shims (including Vite+).
+process.env.PATH = process.env.PATH.split(delimiter)
+  .filter(path => path && !/(?:^|[\\/])node_modules[\\/]\.bin[\\/]?$/i.test(path)).join(delimiter);
 const home = homedir();
 const skills = join(home,'.agents','skills');
 const workflows = process.env.T3CODE_WORKFLOWS || join(home,'.t3','workflows');
@@ -87,7 +91,7 @@ async function install() {
   const current = version();
   const latest = cli('npm',['view','@fission-ai/openspec','version'],scratch);
   if (!supportsOpenSpec(latest)) throw Error('Unexpected OpenSpec registry version '+latest);
-  console.log(bundled.length+' skills and T3 workflow checked. '+changes.length+' changes.');
+  console.log(bundled.length+' skills and T3 workflow checked. '+changes.length+' change'+(changes.length===1?'':'s')+'.');
   if (changes.length) console.log(changes.map(item => item.name).join(', '));
   console.log('OpenSpec '+(current || 'missing')+' → '+latest);
   if (flags.check) {

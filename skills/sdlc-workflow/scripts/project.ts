@@ -1,9 +1,10 @@
 // Repository setup runs from the installed skill, outside the package manager's cache.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
-import { existsSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, isAbsolute } from 'node:path';
 import { createInterface } from 'node:readline/promises';
+import { assertUnlinked } from './deploy.mjs';
 import { guidance } from './guidance.ts';
 import { parseArgs } from 'node:util';
 
@@ -77,11 +78,18 @@ if (git.status!==0) {
   console.log('Global install only. Run in a Git checkout to initialize a project.');
 } else {
   const root=realpathSync(git.stdout.trim());
-  if (!existsSync(join(root,'openspec'))) {
+  const spec=join(root,'openspec');
+  assertUnlinked(spec,root);
+  const specInfo=lstatSync(spec,{throwIfNoEntry:false});
+  if (!specInfo || (specInfo.isDirectory() && !readdirSync(spec).length)) {
     const args=['init','--tools','none','--scope','global','--no-animation'];
     execFileSync(windows ? process.env.ComSpec || 'cmd.exe' : 'openspec',
       windows ? ['/d','/c','openspec',...args] : args,{cwd:root,stdio:['ignore','inherit','inherit']});
-  } else console.log('Existing OpenSpec project preserved.');
+  }
+  if (!['changes','specs'].every(dir=>lstatSync(join(spec,dir),{throwIfNoEntry:false})?.isDirectory())) {
+    throw Error('Incomplete OpenSpec setup. Review openspec/ with $openspec before retrying. Existing files preserved.');
+  }
+  if (specInfo) console.log('OpenSpec project checked.');
   if (!values['no-ui']) await product(root);
   if (canAsk) {
     const origin=spawnSync('git',['remote','get-url','origin'],{cwd:root,encoding:'utf8'}).stdout?.trim();

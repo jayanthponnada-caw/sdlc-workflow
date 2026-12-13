@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { bundled, owned, repository, sources, supportsOpenSpec } from '../skills/sdlc-workflow/scripts/dependencies.mjs';
-import { changesFor, deploy, validateSkill } from '../skills/sdlc-workflow/scripts/deploy.mjs';
+import { bundled, owned, repository, sources, supportsOpenSpec, skillName } from '../skills/sdlc-workflow/scripts/dependencies.mjs';
+import { assertUnlinked, changesFor, deploy, validateSkill } from '../skills/sdlc-workflow/scripts/deploy.mjs';
 
 test('every managed name has one provider', () => {
   const names = [...owned, ...Object.values(sources).flat(), 't3-workflows'];
@@ -40,4 +40,19 @@ test('deploy once, skip equal trees and retain the previous local version', t =>
 test('all entry points share the install and update command', () => {
   for (const file of ['README.md','docs/index.html','skills/sdlc-workflow/references/init.md'])
     assert.ok(readFileSync(file,'utf8').includes('npx -y github:'+repository));
+});
+
+test('frontmatter uses the full skill name', () => {
+  for (const name of ['prototype','"prototype"',"'prototype'"])
+    assert.equal(skillName('---\nname: '+name+'\n---\n'),'prototype');
+  assert.notEqual(skillName('---\nname: prototype.other\n---\n'),'prototype');
+});
+
+test('a linked directory cannot redirect project setup or installation', t => {
+  const root=mkdtempSync(join(tmpdir(),'sdlc-links-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const linked=join(root,'docs'), outside=join(root,'elsewhere');
+  mkdirSync(outside);
+  symlinkSync(outside,linked,process.platform==='win32'?'junction':'dir');
+  assert.throws(()=>assertUnlinked(join(linked,'agents','domain.md'),root),/linked destination/);
 });
