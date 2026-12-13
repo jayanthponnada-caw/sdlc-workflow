@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { parallelStatus } from "./parallel.mjs";
 import { parseArgs } from "node:util";
 
 const { values } = parseArgs({ options: {
@@ -72,10 +73,11 @@ function inspect(root: string) {
     actions.push("Protect session execution and evidence paths from Git before private writes.");
   const tracked = git("ls-files","--",".scratch/*/execution/*",".scratch/*/evidence/*");
   if (tracked) warnings.push("Git already tracks legacy execution or evidence. Check exact paths before resuming or staging.");
-  const parallel = ["docs/architecture/parallel-development.md","docs/agents/parallel-development.md"].find(has);
-  if (values.parallel) actions.push("Check the parallel-development setup checklist against "+(parallel || "repository instructions before provisioning")+".");
+  const parallel = parallelStatus(root);
+  if (values.parallel && !["configured","not-applicable"].includes(parallel.status))
+    actions.push("Parallel development "+parallel.status+". Review the repository checklist before provisioning.");
   const product = ["PRODUCT.md",".impeccable/PRODUCT.md"].find(has);
-  if (values.frontend) actions.push("Run Impeccable context in the bound project and resolve missing product context once.");
+  if (values.frontend) actions.push("Run Impeccable context in the bound UI target. If missing, complete $impeccable init and verify the resolved product path.");
   return { root, branch, guides, github, parallel, product };
 }
 const project = root ? inspect(root) : null;

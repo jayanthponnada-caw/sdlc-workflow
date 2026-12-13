@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { location } from "./scope.mjs";
 import { createHash } from "node:crypto";
 import { realpathSync, readFileSync } from "node:fs";
 
@@ -12,7 +13,9 @@ const request = operation === "run" ? readFileSync(0, "utf8").trim() : "Read-onl
 if (!request) throw Error("Missing request");
 const id = createHash("sha256").update(project).digest("hex").slice(0, 16);
 const key = ["sdlc", id, session, operation, attempt].join("-");
-const body = { project, session, request, checkOnly: operation === "check" };
+const scope = location();
+const body = { project, session, request, checkOnly: operation === "check",
+  agentDir: scope.agent, projectSkills: !!scope.project };
 const json = JSON.stringify(body);
 if (process.platform === "win32") {
   // t3.cmd passes its arguments through cmd. Only emit fixed JSON syntax and safe characters.

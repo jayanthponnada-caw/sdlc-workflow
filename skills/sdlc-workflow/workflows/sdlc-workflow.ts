@@ -4,10 +4,13 @@ import { homedir } from "node:os";
 import { isAbsolute, join, relative, resolve } from "node:path";
 
 const { workflow, step, agent, within, ask, stop, title } = T3;
-const skills = join(homedir(), ".agents", "skills");
-const checker = join(skills, "sdlc-workflow", "scripts", "sdlc-check.mjs");
+// Use the server checker, with a fallback for upgrades from the v3 global installer.
+const installedChecker = join(process.env.T3CODE_WORKFLOWS || join(homedir(), ".t3", "workflows"), "sdlc-check.mjs");
+const checker = existsSync(installedChecker) ? installedChecker : join(homedir(), ".agents", "skills", "sdlc-workflow", "scripts", "sdlc-check.mjs");
 const payload = Schema.Struct({
   project: Schema.String,
+  agentDir: Schema.optional(Schema.String),
+  projectSkills: Schema.optional(Schema.Boolean),
   session: Schema.String,
   request: Schema.String,
   checkOnly: Schema.optional(Schema.Boolean),
@@ -42,10 +45,13 @@ function inspect(project: string, session: string, runId: string, readOnly: bool
   return { branch, state: record.state ?? "unknown", gate: record.gate ?? "unknown", ready: record.ready, verification: record.verification };
 }
 
-workflow("sdlc-workflow", { version: 3, payload }, Effect.fn(function* (input, run) {
+workflow("sdlc-workflow", { version: 4, payload }, Effect.fn(function* (input, run) {
   if (!isAbsolute(input.project) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.session) || !input.request.trim())
     return yield* stop("Provide an absolute checkout, kebab-case session and nonempty request");
   const project = yield* step("checkout", { returns: Schema.String }, Effect.try(() => realpathSync(resolve(input.project))));
+  if (input.agentDir !== undefined && !/^\.[\w-]+$/.test(input.agentDir))
+    return yield* stop("Invalid project skill directory");
+  const skills = join(input.projectSkills ? project : homedir(), input.agentDir ?? ".agents", "skills");
   yield* title("SDLC " + input.session);
   return yield* within("sdlc-" + project, { limit: 1 }, Effect.gen(function* () {
     let thread;

@@ -1,10 +1,11 @@
 # Setup and readiness
 
 Install once with Node 24+, npm and Git. The Skills CLI installs the entry point
-and updater globally. It does not execute the scripts.
+and updater together. Run from the repository root. Select Project (default)
+or Global when prompted. Add `-g` to request Global.
 
 ```sh
-npx skills@latest add jayanthponnada-caw/sdlc-workflow --skill sdlc-workflow -g -y
+npx skills@latest add jayanthponnada-caw/sdlc-workflow --skill sdlc-workflow
 ```
 
 In the target checkout use this prompt for first setup or a later refresh.
@@ -22,7 +23,7 @@ installed skill and keep the checkout root as the working directory.
   `node "<skill>/scripts/install.mjs" --no-input` once. Add confirmed UI arguments
   if supplied. After the script, complete the first-use routes below with the
   user. Resolve repository guidance, private paths and UI context where relevant.
-  Check the parallel runbook without creating a worktree or starting services.
+  Review and [record parallel setup](../../parallel-development/references/setup.md#record-a-verified-configuration) when supported. Report the resulting status. Never create a worktree or start services to check setup.
 - **Update only** → run `node "<skill>/scripts/install.mjs" --no-project`.
 - **Version check only** → run `node "<skill>/scripts/install.mjs" --check`.
   Exit 0 means current, 2 means changes available, 1 means the check failed.
@@ -30,13 +31,14 @@ installed skill and keep the checkout root as the working directory.
   updates when the dependencies are present. For a read-only question or
   readiness check, report gaps without installing anything.
 
-The updater compares before replacing managed global skills and backs up prior
-versions. Never replace a live workflow during a session. Reopen the refreshed
-global entry point and recheck readiness after installation. If a project-local
-copy shadows it, report the conflict and use the global path for the rest of setup.
-Never delete or overwrite a project-local copy automatically. Stop after an
-installation or setup-only request. Never enable Labs, publish issues or
-provision services during setup.
+Choose the repository copy when both scopes exist, unless explicitly told to
+update the global one. Project installs refresh the same
+checkout's skills and Skills CLI lock. Global installs refresh user skills. Never
+switch scope during an update. Both use a user-level OpenSpec CLI and T3 runner.
+Backups stay outside the checkout. Wait for active workflow runs to finish.
+Reopen the updated entry point in the same scope and recheck readiness.
+Stop after an installation or setup-only request. Never enable Labs, publish
+issues or provision services during setup.
 
 ## Start or check a project
 
@@ -47,7 +49,7 @@ Run these from its root with paths resolved from this skill:
    --map before mapping, --frontend for UI. --all audits the complete installation.
    Exit 2 names missing skills. Exit 1 indicates a CLI or argument problem.
    If a session lacks companions or OpenSpec, explain
-   the global changes and use the update-only route when authorized. Otherwise
+   the selected scope and shared tools and use the update-only route when authorized. Otherwise
    offer the setup prompt after confirming the checkout. Resolve other errors
    at their source. Reuse passing checks in this session. Before dispatch,
    confirm all required dependencies passed.
@@ -75,13 +77,15 @@ Run these from its root with paths resolved from this skill:
 - OpenSpec → [project entry](../../openspec/SKILL.md). For project setup or a new session,
   confirm the target checkout first. When repository rules allow, initialize
   missing OpenSpec there with `node "<skill>/scripts/project.ts" --no-input --no-ui`.
-  Recheck readiness and keep companion skills global. Preserve incomplete projects
+  Recheck readiness and keep companion skills in the same installation. Preserve incomplete projects
   for review. Never write to a base checkout just to prepare a different worktree.
 - New checkout or services → [parallel setup](../../parallel-development/references/setup.md)
   before provisioning. Reuse the T3 creation hook and the same environment on resume.
 - Confirmed UI → after binding, run [Impeccable](../../impeccable/SKILL.md)'s context
   once in that project. Respect inherited product context. If missing use its init
-  interview before a new design. Do not create product files for backend work.
+  interview during setup. Resolve the app directory for monorepos and ask for
+  users and purpose in chat if deferred. Run Impeccable context to confirm the
+  saved product path. Keep existing design files. Skip backend-only work.
 - TypeScript → apply [module design](deep-modules.md) every time. Installing
   enforcement tooling is a separate repository decision.
 

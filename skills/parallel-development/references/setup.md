@@ -32,3 +32,29 @@ For new branches, [resolve names](lifecycle.md#bind-names-and-ownership) before 
 Use only the lifecycle steps the project requires.
 A pre-provisioned T3 worktree, helper or resume reuses its environment.
 Require fresh explicit approval before any destructive reset or deletion.
+
+## Record a verified configuration
+
+For SDLC Workflow use `node "<sdlc-workflow>/scripts/parallel.mjs"` from the
+checkout. It reports the same status as `project.parallel` in `setup.ts --parallel`.
+Missing means no review record or recognized runbook. Unverified means a runbook
+was found. Stale means the record is invalid or reviewed files changed or vanished.
+Search for custom guidance in all three cases. Recheck gaps before provisioning.
+
+After an authorized setup, record **configured** only when the checklist above
+has evidence for every relevant row, including safe isolation, identity and
+teardown. Supply the actual runbook, relevant manifests, hooks and setup scripts
+as separate repo-relative paths with forward slashes. For example, when these
+are the files reviewed, run
+
+```sh
+node "<sdlc-workflow>/scripts/parallel.mjs" configured docs/agents/parallel-development.md package.json
+```
+
+For a project with no environment to isolate, use `not-applicable` instead of
+`configured` and supply the files establishing that fact. Record neither state
+for an incomplete setup. Never pass credentials, environment files or generated
+state. The command writes `.agents/parallel-development.json` containing paths
+and a digest. Read-only probes must never write or refresh it. A valid record
+saves repeating the same configuration review. Check new rules, the current
+checkout, ownership, resource isolation and live health independently.

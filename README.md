@@ -6,10 +6,10 @@ Give a coding agent six phases for delivering a change. The skill guides enginee
 
 ## Install with the Skills CLI
 
-**1. Run this once in your terminal.** It installs the SDLC Workflow skill and its updater globally so you can use them across repositories.
+**1. Run this from your repository root.** Choose Project or Global when the [Skills CLI](https://github.com/vercel-labs/skills) prompts for installation scope. In unattended sessions the default is Project. Append `-g` to choose Global explicitly.
 
 ```sh
-npx skills@latest add jayanthponnada-caw/sdlc-workflow --skill sdlc-workflow -g -y
+npx skills@latest add jayanthponnada-caw/sdlc-workflow --skill sdlc-workflow
 ```
 
 **2. Open your repository in your coding agent and paste this prompt.** Refresh the agent's skill list first if needed.
@@ -18,11 +18,11 @@ npx skills@latest add jayanthponnada-caw/sdlc-workflow --skill sdlc-workflow -g 
 $sdlc-workflow Install or update the workflow and its dependencies, then set up this repository. Ask about missing choices and stop before starting work.
 ```
 
-**For future updates, reuse the prompt.** The Skills CLI installs the selected skill. The prompt runs its bundled installer to fetch the current workflow, companion skills, T3 definition and OpenSpec CLI. The updater replaces only changed skill folders and files. Project-local skills stay untouched. Check for an older local copy if your agent keeps loading a different version.
+**For future updates, reuse the prompt.** The Skills CLI installs the selected skill. The prompt runs its bundled installer to fetch the current workflow, companion skills, T3 definition and OpenSpec CLI. The updater replaces only changed skill folders and files. It follows the active installation. Project installs keep the workflow and companion skills together in this checkout, typically under `.agents/skills/`, and refresh the managed Skills CLI entries in `skills-lock.json`. Global installs use the user skill directory. Review the repository diff before sharing project skills.
 
 ### First use in another repository
 
-Start with the task you want to do. The agent checks the new checkout, follows its instructions, and handles missing setup as needed. It asks for decisions such as issue tracker permissions or UI context. It reuses existing configuration and checks the repository's runbook before creating an environment. Starting a session doesn't trigger a global upgrade.
+With a global installation, start with the task you want to do. With a project installation, repeat step 1 for each new repository. The agent checks the new checkout, follows its instructions, and handles missing setup as needed. It asks for decisions such as issue tracker permissions or UI context. It reuses existing configuration and checks the repository's runbook before creating an environment. Starting a session doesn't trigger a global upgrade.
 
 ### What the installer manages
 
@@ -31,16 +31,16 @@ Review the [installer](skills/sdlc-workflow/scripts/install.mjs) and [upstream s
 You need **Node.js 24+, npm with npx, Git and network access**. Use a writable npm global prefix on PATH. GitHub Issues and Wayfinder also need the GitHub CLI and a signed-in account. T3 is optional.
 
 1. The installer stages the selected upstream skills using the [Skills CLI](https://github.com/vercel-labs/skills). It reads the single T3 skill from its official GitHub source. It validates names before replacing installed files.
-2. It checks all managed skill directories under `~/.agents/skills` and the T3 definition at `~/.t3/workflows/sdlc-workflow.ts` or the configured `T3CODE_WORKFLOWS` directory. It replaces changed directories in full and keeps the old versions under `~/.agents/sdlc-backups/`. Unrelated skills stay in place.
-3. It installs or updates `@fission-ai/openspec` globally via npm and initializes a missing OpenSpec project with the default spec-driven schema. No extra project-local skill copies are generated. An empty folder can be initialized. Incomplete projects with existing files are left for review.
-4. It verifies the Impeccable engine, reuses product context, or prompts for missing UI facts. It writes a new `PRODUCT.md` only with supplied answers. It never overwrites existing product or design files.
+2. It checks managed skills in the selected scope. Both scopes share the T3 checker and definition at `~/.t3/workflows/sdlc-workflow.ts` or the configured `T3CODE_WORKFLOWS` directory. It replaces changed directories in full and keeps the old versions under `~/.agents/sdlc-backups/`. Unrelated skills stay in place.
+3. It installs or updates `@fission-ai/openspec` globally via npm and initializes a missing OpenSpec project with the default spec-driven schema. OpenSpec itself generates no duplicate skill copies. An empty folder can be initialized. Incomplete projects with existing files are left for review.
+4. It verifies the Impeccable engine, reuses product context, or prompts for missing UI facts. It writes a new `PRODUCT.md` only with supplied answers. It verifies the new file with Impeccable and preserves existing product and design files. An agent asks for missing facts when running unattended.
 5. For an unconfigured single-context GitHub project, it can offer a preview of the Matt Pocock guidance and ask separately before creating labels. Existing or custom setups stay intact. For unresolved choices, follow the printed guidance with your agent.
 
-Outside a Git checkout only the global installation runs. If a harness caches skills, refresh it after installation. In a harness without automatic discovery, point the agent at `~/.agents/skills/sdlc-workflow/SKILL.md`.
+For manual discovery, open `.agents/skills/sdlc-workflow/SKILL.md` relative to your repository or home directory, as appropriate. Run a project installation from its own checkout.
 
 ### Terminal alternative
 
-For a single terminal command that installs or updates everything and runs project setup, use this from your Git checkout.
+For a global skill installation with project setup in one terminal command, run this from your Git checkout. For a project installation, run `node .agents/skills/sdlc-workflow/scripts/install.mjs` after step 1.
 
 ```sh
 npx -y github:jayanthponnada-caw/sdlc-workflow
@@ -51,7 +51,7 @@ Append the following options to this command when needed.
 | Option | Effect |
 | --- | --- |
 | `--check` | Compare against live upstream sources. Exit 0 for current, 2 for available changes, 1 for failure. No deployment or project setup. |
-| `--no-project` | Update the global installation only. |
+| `--no-project` | Update the active installation without running repository setup. |
 | `--ui-dir apps/web` | Select a frontend from the Git root. Use this in a monorepo when context is ambiguous. |
 | `--users "..." --purpose "..."` | Provide the audience and desired outcome. |
 | `--constraints "..."` | Supply constraints or accessibility needs. |
@@ -111,6 +111,26 @@ The [manifest](skills/sdlc-workflow/scripts/dependencies.mjs) lists every manage
 - OpenSpec owns executable specifications and changes under `openspec/`.
 - Keep execution records, preferences, delegation and evidence in `.scratch/<session>/`. Ignore new execution and evidence paths. Check existing Git tracking before storing private data. The installer never migrates past sessions.
 - [Parallel development setup](skills/parallel-development/references/setup.md) checks the repository runbook before creating any environment. Branch names follow your explicit choice and the repository's rules. With no convention, use a short task name without a prefix. Helpers reuse the session environment. If the project cannot isolate services, run the affected work in sequence.
+
+### Parallel development status
+
+Run the following from the checkout for a project install. For a global install, use the same script under your user skills directory.
+
+```sh
+node .agents/skills/sdlc-workflow/scripts/setup.ts --parallel
+```
+
+The JSON field `project.parallel.status` reports the state of the repository configuration.
+
+| Status | Meaning |
+| --- | --- |
+| `missing` | No review record or recognized runbook. Look for custom instructions. |
+| `unverified` | A runbook exists and still needs a review. |
+| `configured` | The reviewed setup files still match the recorded digest. |
+| `stale` | The record is invalid or its evidence changed or disappeared. |
+| `not-applicable` | A review confirmed that this project needs no isolated runtime. |
+
+During setup, the agent follows the [parallel development checklist](skills/parallel-development/references/setup.md#record-a-verified-configuration) and records reviewed file paths and a digest in `.agents/parallel-development.json` when appropriate. Read-only checks never create the record. Live readiness and checkout ownership are checked separately before using services.
 
 ## Maintain this project
 

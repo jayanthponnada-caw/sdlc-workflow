@@ -16,10 +16,11 @@ If an automatic launch is definitively rejected before a run exists, use goal
 mode. On an ambiguous response, reconcile the idempotency key first.
 
 Run from that checkout with Node 24 or newer. The launcher handles Windows CLI
-quoting. These PowerShell examples assume the user's global skills directory.
+quoting. Use the installed launcher from the chosen scope. For a project installation,
+use the path below. For a global one, prefix the path with `$HOME/`.
 
 ```powershell
-$start = "$HOME/.agents/skills/sdlc-workflow/scripts/start.ts"
+$start = ".agents/skills/sdlc-workflow/scripts/start.ts"
 node $start <session-slug> check
 Get-Content -Raw -LiteralPath <approved-brief-path> | node $start <session-slug> run
 ```

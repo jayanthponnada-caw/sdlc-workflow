@@ -42,7 +42,7 @@ nav a:hover,footer a:hover{text-decoration:underline;text-underline-offset:5px}
 .button{border-radius:100px;gap:21px;background:var(--ink);color:var(--background,#fffefa);width:fit-content;padding:14px 22px;min-height:48px;transition:background .18s,color .18s}
 .button svg{width:18px;height:18px;transition:transform .25s ease-out}
 .button:hover{background:#a93d23;color:white}
-.button:hover svg{transform:translateY(2px)}
+.hero .button:hover svg{transform:translateX(3px)}
 .hero,.chapter{display:grid;align-items:center}
 .hero{grid-template-columns:49% 46%;justify-content:space-between;padding:14px 0 20px}
 .hero p{font-size:clamp(17px,1.45vw,22px);margin:26px 0 32px;max-width:35ch}
@@ -238,7 +238,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <section class="hero">
 <div><h1>From idea to<br><i>verified code.</i></h1>
 <p>A six-phase skill for coding agents. Plan a change, build it in small steps and pick up where you left off.</p>
-<a class="button" href="#start">Install or update <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
+<a class="button" href="#start">Get started <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
 </div>
 <div class="sunprint"><canvas id="dawn" width="1200" height="1200" role="img" aria-label="A vermilion sun over misty mountain ridges and a quiet lake"></canvas></div>
 </section>
@@ -271,7 +271,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </section>
 <section class="chapter" id="start" aria-labelledby="start-title">
 <div><h2 id="start-title">Try it yourself.</h2>
-<p>Run Install once in your terminal. Open your repo in your agent and paste the Setup prompt. Reuse Setup for updates.</p></div>
+<p>Run Install from your repo. Choose Project or Global when prompted. Paste Setup into your agent for first use and updates.</p></div>
 <div class="prompt-panel">
 <div class="tabs" role="group" aria-label="Install or choose a prompt">
 <button aria-pressed="true">1. Install</button><button aria-pressed="false">2. Setup</button>
@@ -280,7 +280,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button aria-pressed="false">Checks</button>
 </div>
 <div class="card">
-<pre id="prompt" aria-live="polite">npx skills@latest add jayanthponnada-caw/sdlc-workflow --skill sdlc-workflow -g -y</pre>
+<pre id="prompt" aria-live="polite">npx skills@latest add jayanthponnada-caw/sdlc-workflow --skill sdlc-workflow</pre>
 <div class="copyline"><span role="status" id="status"></span><button class="button" id="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></svg><span id="copy-label">Copy command</span></button></div>
 </div>
 </div>
@@ -293,7 +293,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <p><b>Lite</b> suits local fixes. Inspect the flow and run only missing or invalidated functional tests. Skip full suites and stress tests.</p>
 <p><b>Full</b> adds the agreed repository checks in Phase 4 for wider changes, such as new access rules. Phase 3 always stays Lite.</p></details>
 <details name="help"><summary>What do I need?</summary>
-<p>Start with Git, Node.js 24+ and npm. The Skills CLI installs the skill and updater. Setup refreshes the dependencies, initializes OpenSpec and asks for missing project choices. GitHub work needs a signed-in GitHub CLI.</p></details>
+<p>Start with Git, Node.js 24+ and npm. The Skills CLI defaults to this project. Add -g for a global install. Setup keeps companion skills in the selected scope. The OpenSpec CLI and T3 runner are shared across projects. GitHub work needs a signed-in GitHub CLI.</p></details>
 </div>
 </section>
 </main>

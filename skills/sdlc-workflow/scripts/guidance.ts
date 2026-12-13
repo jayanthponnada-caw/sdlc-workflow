@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { assertUnlinked } from './deploy.mjs';
-import { homedir } from 'node:os';
+import { installedRoot } from './scope.mjs';
 import { createInterface } from 'node:readline/promises';
 
 export async function guidance(root:string, repo:string) {
@@ -42,7 +42,7 @@ export async function guidance(root:string, repo:string) {
     if (!managed && !await yes('Use the five standard triage states and separate Wayfinder labels?')) return;
     const guide=existing || (await prompt.question('Create AGENTS.md or CLAUDE.md? ')).trim();
     if (!['AGENTS.md','CLAUDE.md'].includes(guide)) return;
-    const template=(name:string)=>readFileSync(join(homedir(),'.agents/skills/setup-matt-pocock-skills',name+'.md'),'utf8');
+    const template=(name:string)=>readFileSync(join(installedRoot,'setup-matt-pocock-skills',name+'.md'),'utf8');
     const tracker='Use GitHub Issues for new work and Wayfinder maps in '+repo+'. Keep executable specs in openspec/ and private records under .scratch/.';
     const drafts=new Map([
       [docs[0],template('domain')],

@@ -1,6 +1,6 @@
 // Repository setup runs from the installed skill, outside the package manager's cache.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { homedir } from 'node:os';
+import { installedRoot } from './scope.mjs';
 import { existsSync, lstatSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, isAbsolute } from 'node:path';
 import { createInterface } from 'node:readline/promises';
@@ -15,7 +15,7 @@ const {values} = parseArgs({options:{
 const canAsk = !values['no-input'] && process.stdin.isTTY && process.stdout.isTTY;
 const windows = process.platform === 'win32';
 function context(cwd:string) {
-  const launcher=join(homedir(),'.agents/skills/impeccable/scripts',windows?'impeccable.cmd':'impeccable');
+  const launcher=join(installedRoot,'impeccable/scripts',windows?'impeccable.cmd':'impeccable');
   return execFileSync(windows ? process.env.ComSpec || 'cmd.exe' : launcher,
     windows ? ['/d','/v:off','/s','/c','""%SDLC_CONTEXT%" context"'] : ['context'],
     {cwd, encoding:'utf8', timeout:30000, windowsVerbatimArguments:windows,
@@ -58,7 +58,7 @@ async function product(root:string, selected=values['ui-dir']):Promise<void> {
     const users=values.users?.trim() || (await prompt?.question('Who uses this product, and in what situation? '))?.trim();
     const purpose=values.purpose?.trim() || (await prompt?.question('What should they accomplish? '))?.trim();
     if (!users || !purpose) {
-      console.log('UI context deferred. Supply --users and --purpose or run $impeccable init.');
+      console.log('UI context missing. For a UI project, ask for users and purpose with $impeccable init. Skip this for backend-only work.');
       return;
     }
     const platform=values.platform || info.platform || 'web';
@@ -69,7 +69,10 @@ async function product(root:string, selected=values['ui-dir']):Promise<void> {
       '## Users',users,'## Product Purpose',purpose];
     if (constraints) body.push('## Capabilities and Constraints',constraints);
     writeFileSync(file,body.join('\n\n')+'\n',{flag:'wx'});
-    console.log('Created '+file);
+    const confirmed=context(target).match(/^RESOLVED_CONTEXT: (.*)$/m);
+    if (!confirmed || !JSON.parse(confirmed[1]).productPath)
+      throw Error('Created '+file+' but Impeccable did not resolve it. Review the selected UI target.');
+    console.log('Impeccable verified '+file);
   } finally { prompt?.close(); }
 }
 
@@ -96,6 +99,7 @@ if (git.status!==0) {
     const repo=origin?.match(/^(?:https:\/\/|git@|ssh:\/\/git@)github\.com[:/]([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/i)?.[1];
     if (repo) await guidance(root,repo);
   }
-  const report=JSON.parse(execFileSync(process.execPath,[join(import.meta.dirname,'setup.ts')],{cwd:root,encoding:'utf8'}));
+  const report=JSON.parse(execFileSync(process.execPath,[join(import.meta.dirname,'setup.ts'),'--parallel'],{cwd:root,encoding:'utf8'}));
+  console.log('Parallel development: '+report.project.parallel.status);
   for (const item of [...report.actions,...report.warnings]) console.log(item);
 }

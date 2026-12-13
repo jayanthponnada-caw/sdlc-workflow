@@ -3,8 +3,9 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { delimiter, isAbsolute, join, resolve } from 'node:path';
+import { delimiter, isAbsolute, join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { installedRoot as base, location, projectLock } from './scope.mjs';
 import { bundled, owned, repository, sources, supportsOpenSpec } from './dependencies.mjs';
 import { changesFor, deploy, executable, validateSkill } from './deploy.mjs';
 
@@ -15,9 +16,9 @@ const { values: flags } = parseArgs({ options: {
 }});
 if (flags.help) {
   console.log(`SDLC Workflow · Node 24+ and Git
-  Run with no options to install or refresh the global skills and set up this project.
+  Run with no options to install or refresh the selected skills and set up this project.
   --check           Compare with upstream without replacing files or initializing anything
-  --no-project      Only update the global installation
+  --no-project      Skip project initialization and update the active installation
   --no-input        Defer unanswered setup questions in unattended runs
   --no-ui           Skip product context in this project
   --ui-dir PATH     Select the UI project in a monorepo
@@ -30,11 +31,10 @@ if (+process.versions.node.split('.')[0] < 24) throw Error('Use Node.js 24 or ne
 process.env.PATH = process.env.PATH.split(delimiter)
   .filter(path => path && !/(?:^|[\\/])node_modules[\\/]\.bin[\\/]?$/i.test(path)).join(delimiter);
 const home = homedir();
-const skills = join(home,'.agents','skills');
+const {skills,project} = location();
 const workflows = process.env.T3CODE_WORKFLOWS || join(home,'.t3','workflows');
 const scratch = mkdtempSync(join(tmpdir(), 'sdlc-registry-'));
 const win = process.platform === 'win32';
-const base = resolve(import.meta.dirname, '../..');
 const packaged = existsSync(join(base,'..','.git')) && existsSync(join(base,'..','package.json')) &&
   JSON.parse(readFileSync(join(base,'..','package.json'),'utf8')).name === 'sdlc-workflow';
 const version = () => {
@@ -77,8 +77,14 @@ async function collect() {
     validateSkill(source,name);
     return {name,source,target:join(skills,name)};
   });
-  const name = 'sdlc-workflow.ts';
-  targets.push({name,source:join(roots.get('sdlc-workflow'),'sdlc-workflow','workflows',name),target:join(workflows,name)});
+  const entry = join(roots.get('sdlc-workflow'),'sdlc-workflow');
+  for (const [folder,name] of [['scripts','sdlc-check.mjs'],['workflows','sdlc-workflow.ts']])
+    targets.push({name,source:join(entry,folder,name),target:join(workflows,name)});
+  if (project) {
+    const {lock,...file}=projectLock(project,scratch,bundled.filter(n=>n!==t3));
+    writeFileSync(file.source,JSON.stringify(lock,null,2)+'\n');
+    targets.push(file);
+  }
   return targets;
 }
 
@@ -86,6 +92,7 @@ async function install() {
   if (!isAbsolute(workflows)) throw Error('T3CODE_WORKFLOWS must be an absolute directory.');
   if (flags.platform && !['web','ios','android','adaptive'].includes(flags.platform)) throw Error('Unknown platform.');
   cli('git',['--version'],home);
+  console.log('Skill destination: '+skills);
   const targets = await collect();
   const changes = changesFor(targets);
   const current = version();
@@ -114,7 +121,7 @@ async function install() {
   const run = (file,args) => execFileSync(process.execPath,[join(skills,'sdlc-workflow','scripts',file),...args],{stdio:'inherit'});
   run('init-skills.mjs',['--all']);
   if (!flags['no-project']) run('project.ts',process.argv.slice(2));
-  console.log('Ready. Invoke $sdlc-workflow in your agent.');
+  console.log('Skills installed. Resolve any reported project choices with $sdlc-workflow.');
 }
 try { await install(); }
 catch (error) { console.error(error.message); process.exitCode=1; }
