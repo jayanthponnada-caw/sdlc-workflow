@@ -28,6 +28,8 @@ Session-specific preferences: read `execution/SESSION-PREFERENCES.md`.
 
 Required proof:
 - <command, report, or observable acceptance evidence>
+- Before declaring session completion, check the actual outcomes and the
+  final SKILL.md preflight. Preserve the agreed stop and Git permissions.
 
 Pause when:
 - <session-specific external blocker or approval condition>

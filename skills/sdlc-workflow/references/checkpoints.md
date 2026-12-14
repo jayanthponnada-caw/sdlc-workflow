@@ -7,7 +7,13 @@ alone grants no Git-write permission;
 and target, plus each approval required by `ask`. An explicit override or
 stricter repository rule wins. Never force-push. Exclude private session records and evidence from every checkpoint.
 
-Checkpoint when either condition holds:
+Under `ask` record each actual answer in the dated Log before its action.
+Use `Human: approve commit on BRANCH; TIME, SOURCE, SCOPE` and
+`Human: approve push SHA to REMOTE/BRANCH; TIME, SOURCE` with the full commit
+ID. Use `decline` for a refusal. Stop the affected action until the human
+grants new authority. A matching receipt alone never grants permission.
+
+Checkpoint when either condition holds.
 
 1. A coherent, substantial task group or repair reaches a recoverable boundary
    where losing it would materially delay recovery.

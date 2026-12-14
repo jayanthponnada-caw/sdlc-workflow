@@ -112,7 +112,13 @@ specs frozen. Write the [gate receipt](#gate-receipt).
 
 A `Gate:` Log line and indented sub-bullets in the primary issue prove only the
 obligations due now: Lite proof for milestones and selected
-Lite or Full proof for main Phase 4. Name the mode and reused rows. Never write “passed” before evidence exists. Include:
+Lite or Full proof for main Phase 4. Use the [Log format](../../templates/ISSUE.md)
+outside comments. Write `Gate: main Phase N passed; …` only after the work
+and report launch succeed. Attach `  - Report: launched PATH.html`. On failure
+write `unmet` with the reason. Never qualify a pass as partial or local only.
+A later failed gate supersedes the pass. Recheck affected successors in order
+and append fresh receipts, citing still-valid proof and original launches.
+Include the following evidence.
 
 1. State: rewritten Current state agrees with PLAN; list effective SP-IDs.
    Before PLAN exists in Phase 0 there is no PLAN check.
@@ -120,7 +126,14 @@ Lite or Full proof for main Phase 4. Name the mode and reused rows. Never write 
    basis, verdict and report path. Name Architecture and Simplicity explicitly.
    In Lite record the scoped verdict in the existing verification ledger and use
    its session-relative path after `; report`. No separate HTML report.
-3. Due proof: map each policy-required command to a valid ledger row.
+3. Map required checks and acceptance targets to [ledger rows](../session-workspace.md#verification-ledger).
+   For main Phase 4 attach one indented line, for example
+   `  - Verification: Full SP-01; targets met; proof session:3 M01:8`.
+   Use the effective mode and SP-ID. Each reference names a ledger directory and
+   one-based file line. Full requires current main evidence under `session`.
+   Lite can rely entirely on valid milestone rows. Check every required result against its
+   agreed threshold before saying `targets met`. Record failed targets as unmet,
+   even on exit zero. Only the human can change agreed acceptance criteria.
 4. Handoffs and boundary `Applies` entries: applied and covered.
 5. Corrections and deviations: dispositioned.
 6. Projection: update PLAN; name next gate and stop condition.
@@ -128,4 +141,4 @@ Lite or Full proof for main Phase 4. Name the mode and reused rows. Never write 
 At milestone or main Phase 5 add: Phase 4 pass; sync result or no delta; strict
 spec validation; archive outcome for the milestone changeId or recorded no-change
 reason; due dispositions; record reconciliation; checkpoint intended scope and
-target. Git owns the result; a receipt never records its own commit.
+target. Record the confirmed revision in the private main closure receipt after the checkpoint.

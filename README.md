@@ -89,7 +89,7 @@ The installed agent entry point routes updates to `scripts/install.mjs`. It chec
 
 Stay in the chat where you started. That agent uses Chief of Staff to coordinate helpers and bring you progress, blockers and results. Helpers can delegate smaller tasks within the same limits. After setup, routine decisions stay with the team. The starting agent uses your environment’s question tool when available for [decisions that need you](skills/sdlc-workflow/references/decisions.md).
 
-The starting chat shows a six-phase checklist in the host's task panel or in chat. Goal mode uses a native goal or the saved prompt after planning. Resuming keeps the existing driver.
+The starting chat shows a six-phase checklist in the host's task panel or in chat. After planning, the coordinator starts or confirms the native goal against the saved prompt. A file-only handoff is reserved for hosts without native goal tools. Resuming keeps the existing driver.
 
 For an optional T3 run, enable **Settings → Labs → Workflows**, connect the CLI and say `$sdlc-workflow Use a T3 workflow for this task.` Follow named steps in **Open workflows → All runs**. T3 hides workflow agent threads from the sidebar. Use the original project with its root checkout or let T3 create a new worktree there. For an existing linked checkout, stay in goal mode. See [run controls](skills/sdlc-workflow/references/execution/workflow.md).
 
@@ -100,9 +100,15 @@ For an optional T3 run, enable **Settings → Labs → Workflows**, connect the 
 | 2 · Review | Resolve specification, architecture and simplicity concerns. |
 | 3 · Deliver | Apply OpenSpec tasks. Recurse for complex milestones using targeted Lite checks only. |
 | 4 · Verify | Review correctness and maintainability independently. Apply the agreed verification policy. |
-| 5 · Consolidate | Sync and validate accepted specs, archive the change and record the next action. |
+| 5 · Consolidate | Sync and validate accepted specs, archive the change and confirm the authorized checkpoint. |
 
 Unless you already selected it, the agent asks about main Phase 4 verification at setup. **Lite** reuses evidence and runs only missing or invalidated functional checks. **Full** adds agreed repository checks. The agent can recommend a switch. You authorize any change.
+
+Delivery can stop before formal closure. A missing approval, failed check or
+missed target keeps the affected gate open. To inspect a run, use the
+[session preflight](skills/sdlc-workflow/SKILL.md#preflight) from its checkout.
+The snapshot exposes the recorded state, effective state and findings. Only
+`ready: true` with `state: complete` supports a completion claim.
 
 ### Dependencies
 

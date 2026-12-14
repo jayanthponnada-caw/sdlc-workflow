@@ -2,6 +2,7 @@
 // Read-only mechanical preflight; consent and review quality remain human judgments.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -113,7 +114,7 @@ function parseTuple(text, errors) {
 function planAgreement(plan, state, errors) {
   if (plan === null) return;
   const phaseText = plan.match(/^Current main phase: (.+)$/m)?.[1] ?? '';
-  const phase = /complete/i.test(phaseText) ? '5' : phaseText.match(/[0-5]/)?.[0];
+  const phase = /^complete$/i.test(phaseText) ? '5' : phaseText.match(/^(?:Phase )?([0-5])\b/i)?.[1];
   const milestone = unquote(plan.match(/^Current milestone: (.+)$/m)?.[1] ?? '');
   if (phase !== state.mainPhase) errors.push(`PLAN mainPhase ${phase ?? 'missing'} disagrees with ${state.mainPhase}`);
   if (milestone !== state.milestoneId) errors.push(`PLAN milestoneId ${milestone || 'missing'} disagrees with ${state.milestoneId}`);
@@ -302,9 +303,89 @@ function checkSkill() {
   }
 }
 
-function hasClosure(state, log) {
-  const gates = [...log.matchAll(/^-[^\n]*? Gate: main Phase 5 (passed|unmet)\b/gm)];
-  return state.mainPhase === '5' && state.changeId === 'none' && gates.at(-1)?.[1] === 'passed';
+function checkHandoff(state, records, gates, prompt) {
+  const goal = prompt.trim().replaceAll('\r\n', '\n');
+  const hash = goal && createHash('sha256').update(goal).digest('hex');
+  if (Number(state.mainPhase) >= 2 && state.Mode?.startsWith('Autonomous ')) {
+    const index = records.findLastIndex(line => line.startsWith('Goal: '));
+    const last = records[index];
+    if (index <= gates[1].index || (gates[2] && index >= gates[2].index))
+      findings.push('confirm the handoff after Phase 1 and before accepting Phase 2');
+    if (!goal || placeholder.test(goal) || goal.split('\n').length >= 150)
+      findings.push('handoff requires a filled execution/GOAL.md under 150 lines');
+    else if (state.Driver === 'goal') {
+      if (last !== `Goal: native active ${hash}` && last !== `Goal: file only ${hash}; host lacks native goal tools`)
+        findings.push('confirm the active native goal against GOAL.md before Phase 2');
+    } else if (!state.Driver || state.Driver === 'released' || last !== `Goal: workflow ${state.Driver} ${hash}`)
+      findings.push('confirm the bound T3 run and GOAL.md before Phase 2');
+  }
+  return hash || undefined;
+}
+
+function mainGates(records, count, errors) {
+  let previous = -1;
+  return phases.slice(0, count).map((_, phase) => {
+    const prefix = `Gate: main Phase ${phase} `;
+    const index = records.findLastIndex(line => line.startsWith(prefix));
+    const receipt = records[index]?.slice(prefix.length) ?? '';
+    const details = fields(receipt.replace(/^  - /gm, '- '));
+    if (index <= previous || !/^passed(?:;|\n|$)/.test(receipt))
+      errors.push(`main Phase ${phase} needs a current pass after its prerequisites`);
+    else if (!/^launched .+\.html$/.test(details.Report) || placeholder.test(details.Report))
+      errors.push(`main Phase ${phase} needs a report launch receipt`);
+    previous = Math.max(previous, index);
+    return { index, ...details };
+  });
+}
+
+function checkVerification(session, receipt, register, policy, today) {
+  const context = { mainPhase: '4', milestoneId: 'session', activeGate: 'main Phase 4', today };
+  const scoped = effectivePolicy(register, context);
+  const mode = verificationMode(context, policy, scoped);
+  const proof = receipt.Verification?.match(/^(Lite|Full) (SP-\d+); targets met; proof ((?:session|M\d+):\d+(?: (?:session|M\d+):\d+)*)$/);
+  if (!proof || proof[1].toLowerCase() !== mode || proof[2] !== scoped?.id) {
+    findings.push('main Phase 4 needs the effective policy, targets met and ledger proof');
+    return;
+  }
+  const refs = proof[3].split(' ');
+  if (mode === 'full' && !refs.some(ref => ref.startsWith('session:')))
+    findings.push('Full requires main Phase 4 proof in the session ledger');
+  for (const id of new Set(['session', ...refs.map(ref => ref.split(':')[0])])) {
+    const rows = readText(join(session, 'evidence', id, 'verification.md')).split(/\r?\n/);
+    if (rows.some(row => /\|\s*Unmet\s*\|\s*$/i.test(row))) findings.push(`${id} has unmet acceptance targets`);
+    for (const ref of refs.filter(value => value.startsWith(id + ':'))) {
+      const row = rows[Number(ref.split(':')[1]) - 1] ?? '';
+      const cells = row.trim().split(/(?<!\\)\|/).slice(1, -1).map(value => value.trim());
+      if (cells.length !== 9 || cells.some(value => !value) || cells[6] !== '0' || cells[8] !== 'Valid' ||
+          (id === 'session' && !/^(?:(?:main )?(?:phase|full|lite) )?4\b/i.test(cells[2])))
+        findings.push(`${ref} needs a valid passing verification row`);
+    }
+  }
+}
+
+function checkCheckpoint(state, records, receipt) {
+  const policy = state['Checkpoint policy']?.match(/^(push|ask) → ([^\s;]+\/[^\s;]+); selected .+/);
+  const sha = receipt.Checkpoint;
+  if (!policy || !/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(sha) || !state.repoRoot || relative(state.repoRoot, process.cwd())) {
+    findings.push('verify the checkpoint policy, revision and bound checkout');
+    return;
+  }
+  const [, permission, target] = policy;
+  if (permission === 'ask') {
+    const commit = records.findLastIndex(line => /^Human: (approve|decline) commit /.test(line));
+    const push = records.findLastIndex(line => /^Human: (approve|decline) push /.test(line));
+    if (commit >= push || push >= receipt.index ||
+        !records[commit]?.startsWith(`Human: approve commit on ${state.branch}; `) ||
+        !records[push]?.startsWith(`Human: approve push ${sha} to ${target}; `))
+      findings.push('missing commit or push approval for this checkpoint');
+  }
+  // Inspect only the invoking checkout and its local tracking ref. Never fetch or update the index.
+  const status = git(['--no-optional-locks', 'status', '--porcelain=v2', '--branch', '--untracked-files=normal',
+    '--ignore-submodules=none'], true)?.toString().trimEnd().split(/\r?\n/);
+  const tracked = git(['show-ref', '--verify', '--hash', 'refs/remotes/' + target], true)?.toString().trim();
+  if (!status?.includes('# branch.head ' + state.branch) || !status.includes('# branch.oid ' + sha) ||
+      status.some(line => !line.startsWith('# ')) || tracked !== sha)
+    findings.push(`checkpoint must match clean HEAD on ${state.branch} and ${target}`);
 }
 
 function checkSession(session) {
@@ -318,34 +399,49 @@ function checkSession(session) {
   if (primaries.length !== 1) { findings.push(`expected one primary issue with Current state; found ${primaries.length}`); return; }
   const issue = readText(primaries[0]);
   const state = parseTuple(section(issue, 'Current state'), findings);
-  const current = section(issue, 'Current state');
-  const status = current.match(/\bState: ([a-z-]+)/)?.[1];
-  if (!['running', 'awaiting-human', 'blocked', 'paused', 'complete'].includes(status)) findings.push('unknown session state');
+  const status = state.Mode?.match(/^(?:Autonomous|Guided|Pairing) · State: ([a-z-]+)$/)?.[1];
+  if (!/^[0-5]$/.test(state.mainPhase)) findings.push('invalid mainPhase');
+  const log = section(withoutFences(withoutComments(issue)), 'Log');
+  const records = [...log.matchAll(/^- \d{4}-\d{2}-\d{2} (.*(?:\n  - .*)*)/gm)].map(match => match[1]);
+  const closing = status === 'complete';
+  const gates = mainGates(records, closing ? 6 : Number(state.mainPhase), findings);
+  const goalHash = checkHandoff(state, records, gates, readText(exec('GOAL.md')));
+  if (!['running', 'awaiting-human', 'blocked', 'paused', 'complete'].includes(status)) findings.push('missing or invalid Mode and State');
   if (primaries[0] === record) {
     if (!state.Driver || placeholder.test(state.Driver)) findings.push('missing driver');
     if (!/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/[1-9]\d*$/.test(state.Tracker ?? '')) findings.push('missing or invalid GitHub issue URL');
     if (resolve(state.sessionRoot ?? '') !== session || resolve(state.issuePath ?? '') !== primaries[0]) findings.push('record belongs to another session');
   }
   const policy = register.entries.find((entry) => entry.id === register.policyId);
-  if (policy && !effective(policy, { ...state, today: new Date().toISOString().slice(0, 10) })) findings.push('Verification policy is expired or outside current scope');
+  const today = new Date().toISOString().slice(0, 10);
+  if (gates[4] !== undefined) checkVerification(session, gates[4], register, policy, today);
+  if (policy && !effective(policy, { ...state, today })) findings.push('Verification policy is expired or outside current scope');
   const plan = existsSync(exec('PLAN.md')) ? readText(exec('PLAN.md')) : null;
   planAgreement(plan, state, findings);
   if (plan !== null) {
     if (!existsSync(exec('VISION.md'))) findings.push('missing execution/VISION.md');
     if (primaries[0] !== record && !existsSync(join(session, 'map.md'))) findings.push('missing legacy map.md');
-    completedMilestones(plan, section(issue, 'Log'), (change) => Boolean(state.repoRoot) && existsSync(join(state.repoRoot, 'openspec', 'changes', change)),
+    completedMilestones(plan, log, (change) => Boolean(state.repoRoot) && existsSync(join(state.repoRoot, 'openspec', 'changes', change)),
       (report) => existsSync(resolve(session, report)), findings, warnings);
   }
-  if (status === 'complete') {
+  if (closing) {
     if (!plan?.trim() || !readText(exec('VISION.md')).trim()) findings.push('completion requires PLAN and VISION');
-    if (!hasClosure(state, section(issue, 'Log'))) findings.push('missing main Phase 5 closure');
+    if (state.mainPhase !== '5' || state.changeId !== 'none') findings.push('completion requires main Phase 5 and no active change');
     if (tableRows(readText(exec('DELEGATION.md')), 'Live helpers').length) findings.push('complete session has Live helpers rows');
+    if (state['Open blockers and dispositions'] !== 'none') findings.push('resolve open blockers before completion');
+    const progress = section(plan ?? '', 'Session progress');
+    if (!/^Current main phase: complete$/m.test(plan ?? '') ||
+        phases.some((_, n) => !new RegExp(`^- \\[x\\] Phase ${n}\\b`, 'm').test(progress)) ||
+        /^- \*\*M\d+.*`(?:active|queued)`/m.test(plan ?? ''))
+      findings.push('PLAN needs complete phase and milestone progress');
+    checkCheckpoint(state, records, gates[5]);
   }
-  const scoped = effectivePolicy(register, { ...state, today: new Date().toISOString().slice(0, 10) });
+  const scoped = effectivePolicy(register, { ...state, today });
   const verification = verificationMode(state, policy, scoped);
   if (verification === 'confirm') findings.push('Resolve the main Phase 4 verification choice');
   return { branch: state.branch, repoRoot: state.repoRoot, sessionRoot: state.sessionRoot, verification,
-    driver: state.Driver, gate: state.activeGate, state: status, ready: findings.length === 0 };
+    driver: state.Driver, gate: state.activeGate, goalHash, ready: findings.length === 0, findings,
+    state: closing && findings.length ? 'blocked' : status, declaredState: status };
 }
 
 function checkBrief(path) {
@@ -360,7 +456,7 @@ function checkBrief(path) {
 }
 
 function git(args, optional = false) {
-  const result = spawnSync('git', args, { maxBuffer: 64 * 1024 * 1024 });
+  const result = spawnSync('git', args, { maxBuffer: 64 * 1024 * 1024, env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } });
   if (result.error || result.status !== 0) {
     if (optional) return null;
     throw new Error(`git ${args[0]}: ${result.error?.message ?? result.stderr?.toString('utf8')}`);
@@ -582,13 +678,13 @@ function selfTest() {
   });
   test('GitHub duplicate and punctuation slugs', () => assert.deepEqual([...slugs('# A & B\n# A & B\n# A  B-1\n# snake_case\n```md\n# hidden\n```')], ['a--b', 'a--b-1', 'a--b-1-1', 'snake_case']));
   test('encoding clean and failures', () => { assert.deepEqual(encodingErrors('clean\n'), []); for (const text of ['\ufefftext', 'text\r\n', '\ufffd', '\u00e2\u20ac', '\u00c3\u00a9', '\u00c2\u00a0']) assert.ok(encodingErrors(text).length); });
-  const closed = { mainPhase: '5', changeId: 'none' };
-  const receipt = '- 2026-12-13 Gate: main Phase 5 passed';
-  test('closure requires latest main receipt', () => {
-    assert.ok(hasClosure(closed, receipt));
-    assert.ok(!hasClosure(closed, receipt.replace('main', 'M01')));
-    assert.ok(!hasClosure(closed, receipt + '\n- 2026-12-13 Gate: main Phase 5 unmet'));
-    assert.ok(!hasClosure({ ...closed, changeId: 'active' }, receipt));
+  test('only the latest main pass counts', () => {
+    const pass = 'Gate: main Phase 0 passed; intake checked\n  - Report: launched /temp/report.html';
+    const errors = [];
+    mainGates([pass, 'Gate: M01 Phase 0 unmet'], 1, errors);
+    assert.deepEqual(errors, []);
+    mainGates([pass, 'Gate: main Phase 0 unmet'], 1, errors);
+    assert.equal(errors.length, 1);
   });
   test('complete delegation row detection', () => assert.equal(tableRows('## Live helpers\n| ID | Task |\n| --- | --- |\n| H1 | work |\n## Skill map\n', 'Live helpers').length, 1));
   process.stdout.write(`Self-test: ${count} passed (in memory; no files or processes)\n`);

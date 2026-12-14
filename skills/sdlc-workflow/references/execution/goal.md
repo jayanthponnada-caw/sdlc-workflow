@@ -9,11 +9,13 @@ For a new session [ask Lite or Full](../verification.md#setup-and-changes) befor
 Record `Driver: goal` in the session record when bound. Use the [same gates](../../SKILL.md#gates),
 preflights, task groups, reporting and correction rules as workflow mode.
 
-At the first main Phase 1 exit follow the [handoff](handoff.md). For old paths follow [prospective adoption](../session-workspace.md#prospective-adoption). On resume match the
-recorded GOAL and current gate before continuing. Reuse the session and prompt.
-Never bootstrap again or create a second goal. If native goals are unavailable,
-continue from the saved prompt in the current coordinator thread.
+Follow the [Phase 1 handoff](handoff.md). On resume compare the active goal and
+saved prompt, check the driver, and resume the earliest unmet gate. Reuse the
+session and any matching live goal. For old paths follow
+[prospective adoption](../session-workspace.md#prospective-adoption).
 
 After each gate, task group or repair, persist proof and the next gate. Continue
 until the agreed stop, a [human-only decision](../decisions.md), an external blocker
-or verified main Phase 5 closure. Record questions and actual answers before resuming.
+or [verified main Phase 5 closure](../phases/5-consolidate.md). Record questions
+and actual answers before resuming. A local delivery, a stopped run or a failed
+preflight leaves formal closure open.

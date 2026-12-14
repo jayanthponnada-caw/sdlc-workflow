@@ -68,7 +68,9 @@ Apply [deep modules and flow tracing](references/deep-modules.md) to every code 
 | 4 Verify | [verify.md](references/phases/4-verify.md) | Batched required reviews agree and session-selected verification is valid |
 | 5 Consolidate | [consolidate.md](references/phases/5-consolidate.md) | Accepted session records closed and next action named |
 
-After main Phase 1 make the [handoff](references/execution/handoff.md) once.
+At the first main Phase 1 exit, [confirm the handoff](references/execution/handoff.md)
+before autonomous Phase 2. In goal mode activate the native goal without waiting
+for a separate request. Saving a prompt alone does not activate it.
 During main Phase 3 follow [milestone order](references/phases/3-deliver.md#milestone-delivery-and-optional-subloop).
 Inherit valid early proof. Verify and consolidate each subloop, then return to Phase 3.
 Record milestones in the primary issue without advancing the main phase.
@@ -77,15 +79,18 @@ Require evidence and no unresolved blocker for every selected route.
 ## Preflight
 
 From the checkout root use `node "<resolved sdlc-workflow>/scripts/sdlc-check.mjs"`
-with the arguments below. Resolve findings or explain each disposition in a `Process:` line.
-A structural check never grants permission or accepts a gate.
+with the arguments below. **A finding blocks the affected gate.** Repair it or
+report the blocker. Use `Process:` for context and warnings. It cannot waive
+findings, change requirements or grant permission. A structural pass still
+requires review of the actual evidence.
 
 | Boundary | Check |
 | --- | --- |
 | Resume or compaction | `session <sessionRoot>` and reconstruct the earliest unmet gate |
 | Dispatch | `brief <path>` on the complete brief |
 | Checkpoint | [Checkpoint rules](references/checkpoints.md), `git diff --cached --stat` and `staged` including warnings. Require independent Git authorization. |
-| Gate acceptance | Apply effective register entries, write the [receipt](references/phases/4-verify.md#gate-receipt), then check `session <sessionRoot>` |
+| Gate acceptance | Project the next state with the [receipt](references/phases/4-verify.md#gate-receipt). Require `session <sessionRoot>` exit 0 before advancing. |
+| Completion | Before marking the checklist, host goal or T3 run complete, or claiming completion to the user, also require a fresh `snapshot <sessionRoot>` with `ready: true` **and** `state: complete`. See [closure](references/phases/5-consolidate.md). |
 
 ## Correction rule
 

@@ -29,8 +29,13 @@ Rewrite Current state at every gate; it must agree with PLAN.
 - YYYY-MM-DD Decision: <agent decision made for the human; options; reason>
 - YYYY-MM-DD Correction: C<n> material|narrow; authority; invalidated proof; regression target
 - YYYY-MM-DD Route: <gate> <route> run <n>; candidate <SHA + working-tree basis>; verdict "<quoted>"; report <path>
+- YYYY-MM-DD Goal: <confirmed driver receipt from references/execution/handoff.md using snapshot goalHash>
 - YYYY-MM-DD Handoff: <brief path> done|partial|blocked; deltas integrated; coverage <SP-NN check | none>
 - YYYY-MM-DD Checkpoint: <reason>; scope; proof; target
-- YYYY-MM-DD Gate: <gate> passed|unmet; receipt <items>; report <path>; next <gate>
-- YYYY-MM-DD Process: <self-audit, check finding accepted with reason, adoption note, steer>
+- YYYY-MM-DD Gate: main Phase <N> passed; <receipt and next gate>
+  - Report: launched <absolute HTML path>
+  - Verification: <Lite or Full> <effective SP-ID>; targets met; proof <ledger lines, main Phase 4 only>
+  - Checkpoint: <full confirmed revision, main Phase 5 only>
+- YYYY-MM-DD Gate: main Phase <N> unmet; <reason and next safe action>
+- YYYY-MM-DD Process: <self-audit, warning disposition, adoption note, steer>
 -->

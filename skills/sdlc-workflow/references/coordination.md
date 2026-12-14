@@ -93,7 +93,7 @@ pushed.
 Use evidence summaries instead of raw output. Before committing, run
 `git diff --cached --stat` and
 `node "<resolved sdlc-workflow>/scripts/sdlc-check.mjs" staged`.
-Disposition findings and warnings with reasoned `Process:` lines. A staged file
+Resolve findings before committing. Explain warnings in `Process:` lines. A staged file
 over 100,000 bytes needs a named disposition; never automatically delete or
 untrack it. `--allow <path>` waives
 only that file's size finding.

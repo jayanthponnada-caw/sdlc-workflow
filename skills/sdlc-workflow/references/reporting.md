@@ -40,7 +40,9 @@ Use this reference for every HTML report owned by `sdlc-workflow`.
 6. Confirm the file exists before advancing. Retry one write failure; a second
    blocks the phase and is reported.
 7. Launch the file in the platform-default browser exactly once and record the
-   path and launch result in the phase-boundary message.
+   path and launch result in the [gate receipt](phases/4-verify.md#gate-receipt)
+   and phase-boundary message. A saved file alone is insufficient. If launch
+   fails, keep the gate open. Confirm the prior effect before any retry.
 
 Fill every scalar placeholder and these trusted-markup regions:
 

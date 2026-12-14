@@ -25,7 +25,7 @@ the existing environment and relay any missing authorization via `ask`.
   Work through one gate, one Phase 3 OpenSpec task group, or one repair. Record
   durable proof and the next gate before submitting. Review planning and the
   implemented group with Ponytail ultra and Ponytail Review. Require both
-  Thermos reports at final verification. Use the main Phase 1 handoff once.
+  Thermos reports at final verification. Confirm the [T3 handoff](handoff.md) once at the main Phase 1 exit.
 - Persist the pending question and state before waiting. Before a record
   exists, keep a bootstrap question in the T3 journal. Resume partial binding
   only when its ownership is proven, otherwise return blocked. Keep the existing
@@ -35,11 +35,11 @@ Submit one typed result. Never submit before the work and its helpers settle.
 
 | Action | Required fields and meaning |
 | --- | --- |
-| advance | evidence identifying a new receipt or ledger row and next gate |
+| advance | new receipt or ledger row and next gate after passing preflight. Use repair or blocked on findings. |
 | repair | evidence identifying a specific correction and invalidated proof |
 | ask | question and concrete choices for a genuine human decision. The engine adds Stop session. Never infer consent from a timeout. |
 | blocked | reason naming the prerequisite and next safe retry. Retry does not grant permission. |
-| complete | evidence linking the final main Phase 5 receipt after closure, all required checks, no helpers, State complete, changeId none |
+| complete | link the final main Phase 5 receipt after [closure](../phases/5-consolidate.md) and a fresh ready, complete snapshot |
 
 Apply the [human-only test](../decisions.md) before escalating optional questions.
 Return decisions as `ask` for the starting agent to relay, never interview the

@@ -161,6 +161,10 @@ blocks.
 
 ## Layout
 
+Keep private records under the bound checkout. Resolve any repository restriction
+with the user before choosing another location. Keep installable builds and
+releases in a stable location outside disposable session storage.
+
 ```text
 .scratch/<main-session>/
 ├── map.md                         # legacy local map only
@@ -187,7 +191,7 @@ Its Current state is exact live state; rewrite it at every gate in agreement
 with PLAN. Append typed Log lines for decisions, blockers, corrections, routes,
 reports, transitions and checkpoints. Milestone issues hold links and Log lines
 only, never Current state; `issuePath` always names the primary issue. Git owns
-checkpoint results; Log lines record intended scope/target, not their own commit.
+checkpoint results. The private final receipt identifies the verified revision.
 
 The bound tuple is
 `{ repoRoot, branch, sessionRoot, milestoneId, issuePath, changeId, fixedPoint,
@@ -217,8 +221,13 @@ one row per observed command:
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 ```
 
-Record meaningful output rather than full logs. Mark a row invalidated only by
-a later change that could affect what it proved; retain unrelated valid proof.
+Use one physical line per row, escape pipes as `\|` and fill every cell (use
+`none` when appropriate). Start main verification's phase cell with `4`.
+Record the observed result and target. Use `Valid` for current passing proof
+with exit `0`, `Unmet` for a missed requirement, and `Historical` for superseded
+or diagnostic runs. Keep failures visible. Change an unmet row to historical
+only after recording the corrective proof or an explicit change of requirement
+and reassessment. Preserve unaffected valid rows.
 
 ## VISION, PLAN, and integration
 
@@ -262,7 +271,10 @@ At an existing session's next unmet gate:
   never current HEAD. Without a unique point keep the gate unmet and ask.
 - Create ledgers prospectively; cite old clean proof only with durable observed
   output. Never reconstruct it.
-- Missing format fields alone preserve gates; missing proof invalidates its gate.
+- Reuse genuine prior evidence. Append dated receipts in order with pointers to
+  the original results where the checker needs structured fields. Never invent
+  an activation, launch, approval or passing result. Missing proof invalidates
+  its gate. Confirm any recovered handoff and recheck affected successors.
   Missing required decision evidence, human confirmation or independent challenge
   requires bounded Phase 0 adoption before planning/delivery; retain valid intake.
 - Never replace the session, regenerate old reports or repeat valid Phase 0
