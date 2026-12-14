@@ -112,7 +112,12 @@ function parseTuple(text, errors) {
 }
 
 function planAgreement(plan, state, errors) {
+  const gate = state.activeGate?.match(/^(main|M\d+) Phase ([0-5])(?: recheck)?$/);
+  if (!gate || (gate[1] === 'main' ? Number(gate[2]) > Number(state.mainPhase) : Number(state.mainPhase) < 3))
+    errors.push('activeGate is invalid or ahead of mainPhase');
   if (plan === null) return;
+  const change = plan.match(/^Current OpenSpec change: (.+)$/m)?.[1];
+  if (change && unquote(change) !== state.changeId) errors.push('PLAN changeId disagrees with session');
   const phaseText = plan.match(/^Current main phase: (.+)$/m)?.[1] ?? '';
   const phase = /^complete$/i.test(phaseText) ? '5' : phaseText.match(/^(?:Phase )?([0-5])\b/i)?.[1];
   const milestone = unquote(plan.match(/^Current milestone: (.+)$/m)?.[1] ?? '');
@@ -120,8 +125,16 @@ function planAgreement(plan, state, errors) {
   if (milestone !== state.milestoneId) errors.push(`PLAN milestoneId ${milestone || 'missing'} disagrees with ${state.milestoneId}`);
 }
 
+function logRecords(log) {
+  return [...log.matchAll(/^- \d{4}-\d{2}-\d{2} (.*(?:\n  - .*)*)/gm)].map(match => match[1]);
+}
+
+function gatePassed(line, prefix) {
+  return line?.startsWith(prefix) && /^passed(?:;|\n|$)/.test(line.slice(prefix.length));
+}
+
 function completedMilestones(plan, log, activeChange, reportExists, errors, notes) {
-  const records = log.split(/(?=^- \d{4}-\d{2}-\d{2}\b)/m);
+  const records = logRecords(log);
   const adoption = records.findIndex((record) => /Process:.*\badopted\b/i.test(record));
   for (const match of plan.matchAll(/^- \*\*(M\d+)[^\n]*\n[\s\S]*?(?=^- \*\*M\d+|^## |$(?![\s\S]))/gm)) {
     const block = match[0];
@@ -130,7 +143,13 @@ function completedMilestones(plan, log, activeChange, reportExists, errors, note
     const namesMilestone = (record) => new RegExp(`\\b${id}\\b`).test(record);
     const prospective = records.slice(adoption + 1).some((record) => record.split('\n').some((line) =>
       namesMilestone(line) || (/\bGate:/.test(line) && !/\bM\d+\b|Gate:\s*main\b/i.test(line))));
-    if (adoption >= 0 && !prospective) continue;
+    const legacy = adoption >= 0 && !prospective;
+    const prefix = 'Gate: ' + id + ' ';
+    const lastGate = records.findLast(record => record.startsWith(prefix));
+    // Preserve older milestones without structured receipts, never an explicit failure.
+    if ((!legacy || lastGate) && !gatePassed(lastGate, prefix + 'Phase 5 '))
+      errors.push(id + ': missing a current milestone Phase 5 pass');
+    if (legacy) continue;
     const change = unquote(block.match(/OpenSpec ID: (.+)/)?.[1] ?? '');
     if (!/^(?:none|not-created|[a-z0-9][a-z0-9-]*)$/.test(change) || change === 'archive') {
       errors.push(`${id}: invalid OpenSpec ID`);
@@ -307,17 +326,24 @@ function checkHandoff(state, records, gates, prompt) {
   const goal = prompt.trim().replaceAll('\r\n', '\n');
   const hash = goal && createHash('sha256').update(goal).digest('hex');
   if (Number(state.mainPhase) >= 2 && state.Mode?.startsWith('Autonomous ')) {
-    const index = records.findLastIndex(line => line.startsWith('Goal: '));
-    const last = records[index];
-    if (index <= gates[1].index || (gates[2] && index >= gates[2].index))
+    // A confirmed transfer changes the owner, never the original handoff deadline.
+    const owner = line => {
+      if (line === `Goal: native active ${hash}` || line === `Goal: file only ${hash}; host lacks native goal tools`) return 'goal';
+      const run = line?.match(/^Goal: workflow (\S+) ([a-f0-9]{64})$/);
+      if (run && run[2] === hash && !['goal', 'released'].includes(run[1])) return run[1];
+    };
+    const isGoal = line => line.startsWith('Goal: ');
+    if (!owner(records.slice(gates[1].index + 1, gates[2]?.index).findLast(isGoal)))
       findings.push('confirm the handoff after Phase 1 and before accepting Phase 2');
-    if (!goal || placeholder.test(goal) || goal.split('\n').length >= 150)
+    if (!state.Driver || owner(records.findLast(isGoal)) !== state.Driver)
+      findings.push('confirm the current driver against GOAL.md');
+    // Match the GOAL template slots without treating ordinary comparisons as markup.
+    const unfilled = ['initiative objective', 'observable stopping condition', 'main-session',
+      'absolute repository root', 'branch', 'commit or comparison point', 'resolved sdlc-workflow',
+      'command, report, or observable acceptance evidence', 'session-specific external blocker or approval condition']
+      .some(slot => goal.includes('<' + slot + '>'));
+    if (!goal || unfilled || goal.split('\n').length >= 150)
       findings.push('handoff requires a filled execution/GOAL.md under 150 lines');
-    else if (state.Driver === 'goal') {
-      if (last !== `Goal: native active ${hash}` && last !== `Goal: file only ${hash}; host lacks native goal tools`)
-        findings.push('confirm the active native goal against GOAL.md before Phase 2');
-    } else if (!state.Driver || state.Driver === 'released' || last !== `Goal: workflow ${state.Driver} ${hash}`)
-      findings.push('confirm the bound T3 run and GOAL.md before Phase 2');
   }
   return hash || undefined;
 }
@@ -329,9 +355,10 @@ function mainGates(records, count, errors) {
     const index = records.findLastIndex(line => line.startsWith(prefix));
     const receipt = records[index]?.slice(prefix.length) ?? '';
     const details = fields(receipt.replace(/^  - /gm, '- '));
-    if (index <= previous || !/^passed(?:;|\n|$)/.test(receipt))
+    const report = details.Report?.match(/^launched (.+\.html)$/)?.[1];
+    if (index <= previous || !gatePassed(records[index], prefix))
       errors.push(`main Phase ${phase} needs a current pass after its prerequisites`);
-    else if (!/^launched .+\.html$/.test(details.Report) || placeholder.test(details.Report))
+    else if (!report || !isAbsolute(report) || placeholder.test(report))
       errors.push(`main Phase ${phase} needs a report launch receipt`);
     previous = Math.max(previous, index);
     return { index, ...details };
@@ -350,7 +377,10 @@ function checkVerification(session, receipt, register, policy, today) {
   const refs = proof[3].split(' ');
   if (mode === 'full' && !refs.some(ref => ref.startsWith('session:')))
     findings.push('Full requires main Phase 4 proof in the session ledger');
-  for (const id of new Set(['session', ...refs.map(ref => ref.split(':')[0])])) {
+  // An outstanding target stays unmet even if the receipt cites only other checks.
+  const evidence = join(session, 'evidence');
+  const milestones = existsSync(evidence) ? readdirSync(evidence).filter(id => /^M\d+$/.test(id)) : [];
+  for (const id of new Set(['session', ...milestones, ...refs.map(ref => ref.split(':')[0])])) {
     const rows = readText(join(session, 'evidence', id, 'verification.md')).split(/\r?\n/);
     if (rows.some(row => /\|\s*Unmet\s*\|\s*$/i.test(row))) findings.push(`${id} has unmet acceptance targets`);
     for (const ref of refs.filter(value => value.startsWith(id + ':'))) {
@@ -374,9 +404,19 @@ function checkCheckpoint(state, records, receipt) {
   if (permission === 'ask') {
     const commit = records.findLastIndex(line => /^Human: (approve|decline) commit /.test(line));
     const push = records.findLastIndex(line => /^Human: (approve|decline) push /.test(line));
-    if (commit >= push || push >= receipt.index ||
-        !records[commit]?.startsWith(`Human: approve commit on ${state.branch}; `) ||
-        !records[push]?.startsWith(`Human: approve push ${sha} to ${target}; `))
+    const unchanged = sha === state.fixedPoint && commit < 0 && push < 0;
+    // One push can publish multiple local commits. Each needs its own prior grant.
+    const grant = 'Human: approve commit on ' + state.branch + '; ';
+    const approvals = new Set(records.slice(0, push).filter(line => line.startsWith(grant)));
+    const count = /^[a-f0-9]{7,64}$/.test(state.fixedPoint) &&
+      git(['rev-list', '--first-parent', '--count', state.fixedPoint + '..' + sha], true)?.toString().trim();
+    const reused = records.slice(commit + 1, push).some(line => {
+      const prior = line.match(/^Human: (?:approve|decline) push (\S+)/);
+      return prior && prior[1] !== sha;
+    });
+    if (!unchanged && (!count || Number(count) > approvals.size || reused || commit >= push || push >= receipt.index ||
+        !records[commit]?.startsWith(grant) ||
+        !records[push]?.startsWith(`Human: approve push ${sha} to ${target}; `)))
       findings.push('missing commit or push approval for this checkpoint');
   }
   // Inspect only the invoking checkout and its local tracking ref. Never fetch or update the index.
@@ -402,7 +442,7 @@ function checkSession(session) {
   const status = state.Mode?.match(/^(?:Autonomous|Guided|Pairing) · State: ([a-z-]+)$/)?.[1];
   if (!/^[0-5]$/.test(state.mainPhase)) findings.push('invalid mainPhase');
   const log = section(withoutFences(withoutComments(issue)), 'Log');
-  const records = [...log.matchAll(/^- \d{4}-\d{2}-\d{2} (.*(?:\n  - .*)*)/gm)].map(match => match[1]);
+  const records = logRecords(log);
   const closing = status === 'complete';
   const gates = mainGates(records, closing ? 6 : Number(state.mainPhase), findings);
   const goalHash = checkHandoff(state, records, gates, readText(exec('GOAL.md')));
@@ -418,15 +458,17 @@ function checkSession(session) {
   if (policy && !effective(policy, { ...state, today })) findings.push('Verification policy is expired or outside current scope');
   const plan = existsSync(exec('PLAN.md')) ? readText(exec('PLAN.md')) : null;
   planAgreement(plan, state, findings);
+  if (Number(state.mainPhase) > 0 && (!plan?.trim() || !readText(exec('VISION.md')).trim()))
+    findings.push('PLAN and VISION are required after Phase 0');
   if (plan !== null) {
-    if (!existsSync(exec('VISION.md'))) findings.push('missing execution/VISION.md');
     if (primaries[0] !== record && !existsSync(join(session, 'map.md'))) findings.push('missing legacy map.md');
     completedMilestones(plan, log, (change) => Boolean(state.repoRoot) && existsSync(join(state.repoRoot, 'openspec', 'changes', change)),
       (report) => existsSync(resolve(session, report)), findings, warnings);
   }
   if (closing) {
-    if (!plan?.trim() || !readText(exec('VISION.md')).trim()) findings.push('completion requires PLAN and VISION');
-    if (state.mainPhase !== '5' || state.changeId !== 'none') findings.push('completion requires main Phase 5 and no active change');
+    if (state.mainPhase !== '5' || state.activeGate !== 'main Phase 5' || state.milestoneId !== 'session' ||
+        state.changeId !== 'none' || state.Driver === 'released')
+      findings.push('completion requires an owned main Phase 5 with no active change or recheck');
     if (tableRows(readText(exec('DELEGATION.md')), 'Live helpers').length) findings.push('complete session has Live helpers rows');
     if (state['Open blockers and dispositions'] !== 'none') findings.push('resolve open blockers before completion');
     const progress = section(plan ?? '', 'Session progress');
@@ -537,7 +579,8 @@ function selfTest() {
     completedMilestones(plan, log.replace('; archive ', '\n  - archive '), () => false, () => true, errors, []);
     assert.deepEqual(errors, []);
     completedMilestones(plan, '', () => false, () => true, errors, []);
-    assert.equal(errors.length, 2);
+    assert.ok(errors.some(s => s.includes('milestone Phase 5 pass')));
+    assert.equal(errors.length, 3);
   });
   test('prospective adoption preserves prior completion', () => { const errors = []; completedMilestones(plan, `${log}\n- 2026-11-11 Process: adopted`, () => true, () => false, errors, []); assert.deepEqual(errors, []); });
   test('legacy session adopted after milestone completed', () => {

@@ -67,6 +67,9 @@ answered in T3, honor that answer. Verify the next state and never start a secon
   Verify the terminal state before recording `Driver: released` in the local
   record. Reconcile interrupted effects and reuse the same session and GOAL.
   Set Driver to the new run ID or `goal`. Never release on a network timeout.
+  After an autonomous handoff, confirm the new owner against the same saved
+  objective. Append its [Goal receipt](handoff.md) and keep the original
+  pre-Phase 2 receipt. A transfer cannot replace a missing initial handoff.
 - Missing definition or disabled feature before launch → offer goal mode.
   A workflow failure after launch needs diagnosis. Check the selected run and
   loaded version before changing a workflow with unfinished runs.

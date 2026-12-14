@@ -141,7 +141,7 @@ ${gate(1)}
 }
 
 test('autonomous handoff requires the saved objective and matching host confirmation',t=>{
-  const {start,save,check,snapshot}=session(t);
+  const {start,save,check,snapshot,root}=session(t);
   assert.equal(snapshot(start).ready,false);
   assert.match(check('session').stdout,/GOAL.md/);
   save('GOAL',objective+'\r\n');
@@ -149,9 +149,20 @@ test('autonomous handoff requires the saved objective and matching host confirma
   const active=start+entry('Goal: native active '+digest);
   assert.equal(snapshot(active).goalHash,digest);
   assert.equal(snapshot(active).ready,true);
+  for(const [prompt,expected] of [['Complete <initiative objective>.',false],['Require latency < 100 ms and throughput > 50/s.',true]]) {
+    save('GOAL',prompt);
+    assert.equal(snapshot(start+entry('Goal: native active '+createHash('sha256').update(prompt).digest('hex'))).ready,expected);
+  }
   save('GOAL','Changed objective');
   assert.equal(snapshot(active).ready,false);
   assert.equal(snapshot(start.replace('Autonomous','Guided')).ready,true);
+  save('VISION','');
+  assert.match(snapshot(start.replace('Autonomous','Guided')).findings.join(' '),/VISION/);
+  save('VISION','Scoped work.');
+  rmSync(join(root,'.scratch','example','execution','PLAN.md'));
+  assert.match(snapshot(start.replace('Autonomous','Guided')).findings.join(' '),/PLAN/);
+  save('PLAN','Current main phase: Phase 1\nCurrent milestone: M01\n');
+  assert.equal(snapshot(start.replace('mainPhase: 2','mainPhase: 1').replace(gate(1),'')).ready,false);
 });
 
 test('handoff distinguishes a bound T3 workflow from a host lacking native goals',t=>{
@@ -176,6 +187,7 @@ test('advance checks main receipts and a real report outcome in order',t=>{
   for(const invalid of [
     ready.replace(gate(0),''),
     ready.replace('Report: launched','Report: failed'),
+    ready.replace('Report: launched','Report: launched but failed'),
     ready.replace('phase-0.html','phase-0.html\n  - Report: failed'),
     ready.replace('/temp/phase-0.html','<missing>.html'),
     ready.replace('Phase 1 passed','Phase 1 passed for local delivery only'),
@@ -208,6 +220,9 @@ test('verification checks the selected policy, cited ledger rows and outcomes in
   assert.equal(snapshot(body).ready,false);
   set(ledger);
   assert.equal(snapshot(body).ready,true);
+  const transfer=body.replace('Driver: goal','Driver: test')+'\n'+entry('Goal: workflow test '+digest);
+  assert.equal(snapshot(transfer).ready,true);
+  assert.equal(snapshot(transfer.replace(entry('Goal: native active '+digest),'')).ready,false);
   for(const invalid of [
     body.replace('Full SP-01','Lite SP-01'),body.replace('SP-01','SP-02'),
     body+'\n  - Verification: targets unmet',
@@ -226,7 +241,12 @@ test('verification checks the selected policy, cited ledger rows and outcomes in
     assert.equal(snapshot(body).ready,false,invalid);
   }
   set(ledger);
-  write('evidence/M01/verification.md',ledger.replace('| 4 |','| 3 |'));
+  const milestone='evidence/M01/verification.md';
+  save('PLAN','Current main phase: Phase 5\nCurrent milestone: session\n## Milestones\n- **M01 — change**\n');
+  write(milestone,ledger.replace('Valid |','Unmet |'));
+  assert.match(snapshot(body).findings.join(' '),/M01 has unmet/);
+  write(milestone,ledger.replace('| 4 |','| 3 |'));
+  assert.equal(snapshot(body).ready,true);
   const reuse=body.replace('session:3','M01:3');
   assert.equal(snapshot(reuse).ready,false);
   save('SESSION-PREFERENCES',preferences.replaceAll('Full','Lite'));
@@ -283,11 +303,20 @@ test('closure needs fresh verification, a clean approved checkpoint and matching
     complete.replace(approve,approve.split('\n').reverse().join('\n')),
     complete+'\n  - Checkpoint: pending',
     complete.replace('approve commit','decline commit'),complete.replace('origin/main','other/main'),
+    complete.replace(approve,approve.replace(sha,'f'.repeat(40))+'\n'+approve.split('\n')[1]),
+    complete.replace('main Phase 5\n- Mode','main Phase 4 recheck\n- Mode'),
+    complete.replace('Driver: test','Driver: released').replace('Autonomous','Guided'),
     complete.replace('Checkpoint: '+sha,'Checkpoint: pending'),
     complete.replace('Phase 5 passed','Phase 5 passed for local delivery only'),
     complete.replace('changeId: none','changeId: active'),
     complete.replace('dispositions: none','dispositions: waiting'),
   ]) blocked(invalid);
+  assert.equal(snapshot(complete.replace(approve,approve.replace('approve push','decline push')+'\n'+approve.split('\n')[1])).ready,true);
+  const unchanged=complete.replace(/fixedPoint: .+/, 'fixedPoint: '+sha).replace(approve,'');
+  assert.equal(snapshot(unchanged).ready,true);
+  save('PLAN',plan+'\nCurrent OpenSpec change: still-open\n');
+  blocked(complete);
+  save('PLAN',plan);
   const repaired=complete+'\n'+entry('Gate: main Phase 4 unmet')+'\n'+gate(4)+'\n'+proof;
   blocked(repaired);
   assert.equal(snapshot(repaired+'\n'+close).ready,true);
@@ -295,6 +324,17 @@ test('closure needs fresh verification, a clean approved checkpoint and matching
   blocked(complete);
   save('PLAN',plan.replace('[x] Phase 5','[ ] Phase 5'));
   blocked(complete);
+  save('PLAN',plan);
+  const milestone=complete+'\n'+entry('Route: M01 Architecture and Simplicity; report evidence/M01/verification.md')+
+    '\n'+entry('Gate: M01 Phase 5 passed; no change reason: existing spec');
+  save('PLAN',plan+'\n## Milestones\n- **M01 — change** · `complete`\n  - OpenSpec ID: none');
+  assert.equal(snapshot(milestone).ready,true);
+  const reopened=milestone+'\n'+entry('Gate: M01 Phase 4 unmet');
+  blocked(reopened);
+  blocked(reopened+'\n'+entry('Process: adopted the revised instructions'));
+  blocked(reopened+'\n'+entry('Process: previous Gate: M01 Phase 5 passed before regression'));
+  blocked(milestone.replace('Gate: M01 Phase 5 passed;','Process: M01'));
+  blocked(milestone.replace('Phase 5 passed; no change','Phase 5 passed locally; no change'));
   save('PLAN',plan);
   const workflow=launch({project:root});
   snapshot(complete.replace('State: complete','State: running'));
@@ -305,7 +345,10 @@ test('closure needs fresh verification, a clean approved checkpoint and matching
   blocked(complete);
   git('add','unpublished.txt');
   blocked(complete);
-  commit();
+  const revision=commit();
   push();
   blocked(complete);
+  const latest=complete.replaceAll(sha,revision);
+  blocked(latest);
+  assert.equal(snapshot(latest.replace(approve.split('\n')[0],approve.split('\n')[0]+'\n'+entry('Human: approve commit on main; user approved the second correction'))).ready,true);
 });

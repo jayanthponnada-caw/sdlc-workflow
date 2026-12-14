@@ -12,6 +12,10 @@ Use `Human: approve commit on BRANCH; TIME, SOURCE, SCOPE` and
 `Human: approve push SHA to REMOTE/BRANCH; TIME, SOURCE` with the full commit
 ID. Use `decline` for a refusal. Stop the affected action until the human
 grants new authority. A matching receipt alone never grants permission.
+Record a distinct approval for each commit, including when one push carries
+multiple revisions. The checker compares those approvals with first-parent
+commits since the recorded base. A push retry still requires approval. When no Git write was needed and the published revision is
+still `fixedPoint`, confirm that checkpoint without inventing approvals.
 
 Checkpoint when either condition holds.
 

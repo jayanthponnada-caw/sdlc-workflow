@@ -196,7 +196,8 @@ checkpoint results. The private final receipt identifies the verified revision.
 The bound tuple is
 `{ repoRoot, branch, sessionRoot, milestoneId, issuePath, changeId, fixedPoint,
 mainPhase, activeGate }`. `mainPhase` is PLAN's monotonic session phase;
-`activeGate` names `main Phase N`, `MNN Phase N` or `MNN Phase N recheck`. Use
+`activeGate` names `main Phase N` or `MNN Phase N`, with an optional `recheck`.
+A main gate cannot run ahead of the projection. Finish at `main Phase 5`. Use
 `milestoneId: session` during main Phase 4–5 across milestones in the tuple,
 PLAN and `evidence/session/`. Resolve every field
 before delegation; helpers never ask the user for a value already owned by the
@@ -225,7 +226,8 @@ Use one physical line per row, escape pipes as `\|` and fill every cell (use
 `none` when appropriate). Start main verification's phase cell with `4`.
 Record the observed result and target. Use `Valid` for current passing proof
 with exit `0`, `Unmet` for a missed requirement, and `Historical` for superseded
-or diagnostic runs. Keep failures visible. Change an unmet row to historical
+or diagnostic runs. Every milestone ledger counts for outstanding `Unmet`
+rows, including ledgers omitted from the receipt. Change an unmet row to historical
 only after recording the corrective proof or an explicit change of requirement
 and reassessment. Preserve unaffected valid rows.
 
