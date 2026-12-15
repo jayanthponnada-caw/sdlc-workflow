@@ -15,8 +15,8 @@ rows remain at `State: complete`.
 | Skill | Where | How (playbook, level, order) | Runs it | Source | Result |
 | --- | --- | --- | --- | --- | --- |
 
-Create at the Phase 0 gate. Refresh at each main phase change and whenever a
-register entry adds or removes a skill. One row per required route for the
-remaining phases, selected conditional route and human-requested skill. Source is
+Fill before human orientation confirmation. Refresh results as routes finish,
+at each phase change and when instructions change. Use one row per required route
+in each phase, selected conditional route and human-requested skill. Source is
 a skill-routing row or an SP-ID; Result points to a `Route:` Log line. Forecast
 rows never change routing: selection still evaluates only the current row.

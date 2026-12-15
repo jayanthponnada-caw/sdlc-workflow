@@ -42,8 +42,10 @@ issues or provision services during setup.
 
 ## Start or check a project
 
-Read the governing instructions first. Reuse a fresh probe for the same checkout.
-Run these from its root with paths resolved from this skill:
+At session bind and after any skill update, rerun both checks from the checkout
+root. Compare `docs/agents/issue-tracker.md` (or its declared equivalent) with
+the session tracker. Resolve missing guidance or a mismatch before tracker work.
+Resolve script paths from this skill.
 
 1. `node scripts/init-skills.mjs --check` with --parallel before environment work,
    --map before mapping, --frontend for UI. --all audits the complete installation.
@@ -51,7 +53,7 @@ Run these from its root with paths resolved from this skill:
    If a session lacks companions or OpenSpec, explain
    the selected scope and shared tools and use the update-only route when authorized. Otherwise
    offer the setup prompt after confirming the checkout. Resolve other errors
-   at their source. Reuse passing checks in this session. Before dispatch,
+   at their source. Reuse passing checks until the next bind or update. Before dispatch,
    confirm all required dependencies passed.
 2. `node scripts/setup.ts` with the same scope flags. Pass --t3-host when the
    active harness identifies itself as T3 without T3CODE_THREAD_ID. Default and

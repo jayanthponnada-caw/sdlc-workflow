@@ -13,26 +13,31 @@
    decisions in the primary issue; freeze intake when this phase first passes.
    Include the prompt and supplied baseline for the session's first item. For a
    later item, prove it fits frozen VISION or invoke the vision-breach rule.
-3. Inspect relevant implementation, tests, migrations, runtime commands, and
-   dirty tree.
+3. Inspect implementation, tests, migrations, runtime commands, the dirty tree
+   and recent history (`git log -- <touched paths>`).
 4. Build the intake evidence matrix: claim, source, evidence, disposition, and
    proof. Store immutable supporting proof beneath `evidence/MNN/`.
 5. Resolve technical uncertainty from repository evidence and delegated
    authority. Use [decision-loop.md](../decision-loop.md) only when its material
-   decision or map-expansion test matches.
+   decision or map-expansion test matches. For first-run flows and wizards,
+   ask “Blocking or guidance only?” first unless already settled. Lead human
+   options with the smallest change that fits today's product.
 6. Before the session's human orientation frontier, create draft
    `execution/VISION.md` from
    [`templates/VISION.md`](../../templates/VISION.md) when absent. Draft VISION
    from disposed intake evidence and decisions; keep uncertainty explicit.
-7. Confirm the outcome, exclusions, constraints, risks and completion proof
+7. Closing tickets leaves the orientation gate open. Run any requested synthetic
+   grilling first. For each new screen run Impeccable `shape` now, reusing valid
+   proof. Fill the [Skill map](../../templates/DELEGATION.md#skill-map) for all phases.
+   Confirm the outcome, exclusions, constraints, risks and completion proof
    with the human. Reuse exact answers already given. Record direct decisions
    in the primary issue. For an explicit map or when the three conditions in
    [decision routing](../decision-loop.md) hold, use the
    [GitHub map procedure](../dependency-overlays.md#wayfinder-and-direct-grilling).
 8. Give an independent challenger the intake, confirmed orientation, draft
-   VISION, any map destination, and governing evidence. Require `pass` or one
-   evidence-backed mismatch. A mismatch reopens the owning decision and grilling
-   frontier; repeat until human confirmation and an independent pass agree.
+   VISION, any map destination, and governing evidence. Require `pass` or all
+   remaining mismatches with evidence. Reopen each affected decision and grilling
+   frontier. Repeat until human confirmation and an independent pass agree.
    Reconcile VISION and any map destination to the confirmed orientation, and
    record the confirmation and challenge pass in the primary issue. Only then
    create `execution/PLAN.md` from

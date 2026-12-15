@@ -89,7 +89,7 @@ requires review of the actual evidence.
 | Resume or compaction | `session <sessionRoot>` and reconstruct the earliest unmet gate |
 | Dispatch | `brief <path>` on the complete brief |
 | Checkpoint | [Checkpoint rules](references/checkpoints.md), `git diff --cached --stat` and `staged` including warnings. Require independent Git authorization. |
-| Gate acceptance | Project the next state with the [receipt](references/phases/4-verify.md#gate-receipt). Require `session <sessionRoot>` exit 0 before advancing. |
+| Gate acceptance | Reread the gate row and project the next state with the [receipt](references/phases/4-verify.md#gate-receipt). Require `session <sessionRoot>` exit 0 before advancing or announcing a phase change. |
 | Completion | Before marking the checklist, host goal or T3 run complete, or claiming completion to the user, also require a fresh `snapshot <sessionRoot>` with `ready: true` **and** `state: complete`. See [closure](references/phases/5-consolidate.md). |
 
 ## Correction rule

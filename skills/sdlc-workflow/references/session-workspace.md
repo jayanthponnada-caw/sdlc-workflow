@@ -6,7 +6,8 @@ stacks or replacement sessions.
 
 ## Tracker and private state
 
-Read the repository's tracker guide. For new SDLC sessions use GitHub. Find or create the primary and
+At bind, run [readiness and tracker checks](init.md#start-or-check-a-project).
+For new SDLC sessions use GitHub. Find or create the primary and
 milestone issues there, using explicit repository targeting, human publishing
 authority and a lookup before retrying. Reconcile title, scope and current URL.
 For runtime state and Log use `execution/SESSION.md` from the ISSUE template.
@@ -151,7 +152,7 @@ Same-session resume is not carry forward.
 At milestone boundaries disposition due feedback/exceptions; at main Phase 5,
 every remaining one: `skill-task <name>`, `carry`, `deferred: <trigger>`,
 `rejected: <reason>` or `addressed: <proof>`. Exceptions repeated in at least two
-sessions are skill-task candidates. Run a retro only when requested by an entry.
+sessions are skill-task candidates. Run a session retro only when requested by an entry.
 A skill-task waits for a human-named task and touches only human-named files.
 
 For legacy adoption, move old text unchanged under final `## Legacy entries`.

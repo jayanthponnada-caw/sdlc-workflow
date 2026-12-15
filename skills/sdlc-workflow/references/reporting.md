@@ -39,10 +39,11 @@ Use this reference for every HTML report owned by `sdlc-workflow`.
    reassuring data.
 6. Confirm the file exists before advancing. Retry one write failure; a second
    blocks the phase and is reported.
-7. Launch the file in the platform-default browser exactly once and record the
-   path and launch result in the [gate receipt](phases/4-verify.md#gate-receipt)
-   and phase-boundary message. A saved file alone is insufficient. If launch
-   fails, keep the gate open. Confirm the prior effect before any retry.
+7. Helpers may render only. The coordinator opens the file once in the default
+   browser and waits for the launch result. Only on success may the coordinator
+   write `Report: launched PATH.html` in the [gate receipt](phases/4-verify.md#gate-receipt).
+   Report the path and result at the boundary. On failure keep the gate open.
+   Confirm the prior effect before any retry.
 
 Fill every scalar placeholder and these trusted-markup regions:
 

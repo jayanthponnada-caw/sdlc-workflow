@@ -38,7 +38,7 @@
 ## Brief
 
 Before dispatch reread the current phase reference, this file and
-[skill-routing.md](skill-routing.md). Fill [BRIEF.md](../templates/BRIEF.md) from
+[skill-routing.md](skill-routing.md). Copy [BRIEF.md](../templates/BRIEF.md) and fill it from
 [the canonical tuple and ownership](session-workspace.md). Apply effective
 register entries and verification policy. Use the snapshot mode for this
 dispatch (Scoped outside verification, Lite or Full at verification). Resolve
@@ -76,13 +76,16 @@ written only by openspec-sync-specs in Phase 5. Then run the
 
 ## Checkpoint
 
+At each checkpoint, run any due [Chief of Staff](../../chief-of-staff/SKILL.md)
+helper retros (about one in five, friction first) and add durable lessons to the wiki.
+
 For `ask`, obtain the checkpoint's permission first. Then run the narrowest
 applicable proof, inspect the diff for scope and secrets, stage only authorized
 product changes, excluding private session records and evidence. Run the
-checkpoint preflight below. Commit with a meaningful repository-compliant
-message and push the current branch only when authorized. Before
-committing, record the checkpoint reason, scope, proof, and target in the
-primary issue; for `ask`, also record the approved action, time, and source. Git
+checkpoint preflight below. Before committing, record the checkpoint reason,
+scope, proof and target in the primary issue. For `ask`, also record the approved
+action, time and source. Commit with a meaningful repository-compliant message
+and push the current branch only when authorized. Git
 remains the authority for the resulting commit and tracking state. Report the
 observed result in chat without copying it back solely to create another commit.
 Resolve and retry a failed required checkpoint before further risky work; ask
@@ -93,7 +96,9 @@ pushed.
 Use evidence summaries instead of raw output. Before committing, run
 `git diff --cached --stat` and
 `node "<resolved sdlc-workflow>/scripts/sdlc-check.mjs" staged`.
-Resolve findings before committing. Explain warnings in `Process:` lines. A staged file
+Resolve each finding, record its disposition in the `Checkpoint:` Log line
+and rerun `staged` before committing. A disposition cannot waive a finding.
+Explain warnings in `Process:` lines. A staged file
 over 100,000 bytes needs a named disposition; never automatically delete or
 untrack it. `--allow <path>` waives
 only that file's size finding.

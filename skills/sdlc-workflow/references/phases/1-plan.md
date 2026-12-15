@@ -5,6 +5,9 @@
    Apply Engineering Principles in Guide mode and Ponytail ultra. Use [Ponytail Review](../../../ponytail-review/SKILL.md)
    on the proposal and affected callers before accepting scope. Record needless
    work removed, retained safeguards and the smallest proof for each risk.
+   Have planners trace every write path back to its real caller. For a new or
+   replacement role, search all accepted specs and live docs for the old role
+   name and list each hit with its disposition.
 2. Keep OpenSpec outcome-focused:
    - Requirements describe observable behavior and scenarios.
    - Design records only load-bearing ownership, transactions and side-effect
@@ -16,7 +19,10 @@
      layouts constrain delivery only when correctness depends on them.
    Each parallel group registers and runs its own new tests. Integration keeps
    only the registries all groups truly share.
-3. Preserve the current stable milestone ID and issue. Give each additional
+3. Set the archive order across milestones. Before parallel planning, put the
+   coordinator's ruling on each overlap in every planner's brief, including who
+   owns shared rules and writes.
+   Preserve the current stable milestone ID and issue. Give each additional
    independently governed milestone one linked tracker issue and one deterministic
    OpenSpec change. Reuse the active change for the same outcome. Project its
    delivery path as `direct` for simple covered work, `subloop` for complexity

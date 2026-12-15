@@ -20,10 +20,10 @@ reaction, and Wayfinder:
 2. Give a different agent or subagent the answerer role with the same sources;
    require an evidence-cited recommendation.
 3. For Wayfinder or grilling, give a third agent the challenger role. It returns
-   `pass` or one evidence-backed objection against VISION, PLAN, repository
+   `pass` or all remaining objections with evidence from VISION, PLAN, repository
    evidence, or approved constraints.
 4. On `pass`, the coordinator adopts and records the answer. On objection,
-   dispatch one final independent answerer with that objection, then adopt the
+   dispatch one final independent answerer with all objections, then adopt the
    authority-compatible answer with the strongest evidence; break a tie toward
    the simplest reversible option and record the assumption. If none is
    compatible, enter the correction or vision-breach rule. Disagreement alone

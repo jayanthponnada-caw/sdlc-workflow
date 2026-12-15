@@ -1,5 +1,9 @@
 # Brief <ID>: <one question or outcome>
 
+<!-- Replace all placeholders, including angle brackets and double braces.
+Use the snapshot mode. Phase 3 always uses Lite (e.g. SP-01 — Lite: targeted tests).
+Only main Phase 4 can use Full. Use Scoped outside verification. -->
+
 Read and follow this brief; finish with the Return below.
 
 ## Tuple
@@ -36,7 +40,7 @@ Coordinator reread: <phase reference>, references/coordination.md, references/sk
 
 ## Write allowlist
 
-- <exact paths | none>
+- <one exact file path per bullet, no globs | none>
 
 Never written by a helper: the primary issue, map, VISION, PLAN, GOAL,
 SESSION-PREFERENCES, DELEGATION and verification ledgers. OpenSpec paths only when
@@ -59,6 +63,8 @@ line endings, and inspect both the plain and the CR-insensitive diff. Product
 tests must not read or write session state, or skip when it is absent.
 
 ## Return
+
+For challenges and reviews, list all remaining mismatches with evidence or give a pass.
 
 Final message: done | partial | blocked; changed paths; items read; observed
 commands with exit codes; requirement conflicts; questions for the human;
