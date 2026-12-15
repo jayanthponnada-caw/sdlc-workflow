@@ -180,6 +180,21 @@ test('handoff distinguishes a bound T3 workflow from a host lacking native goals
   assert.equal(snapshot(workflow+'<!-- '+receipt+' -->').ready,false);
 });
 
+test('tuple and report paths accept either platform without changing session identity',t=>{
+  const {start,root,snapshot}=session(t);
+  const record=start.replace('Autonomous','Guided');
+  const repo=path=>record.replace('repoRoot: '+root,'repoRoot: '+path);
+  const report=(body,path)=>body.replace('Report: launched /temp/','Report: launched '+path+'/');
+  for(const path of ['/tmp','C:/temp','C:\\temp','\\\\server\\share']) {
+    assert.deepEqual(snapshot(report(repo(path),path)).findings,[],path);
+  }
+  for(const path of ['temp','C:temp']) {
+    assert.match(snapshot(repo(path)).findings.join(' '),/repoRoot must be absolute/);
+    assert.match(snapshot(report(record,path)).findings.join(' '),/report launch receipt/);
+  }
+  assert.match(snapshot(record.replace('issuePath: '+root,'issuePath: /other')).findings.join(' '),/another session/);
+});
+
 test('advance checks main receipts and a real report outcome in order',t=>{
   const {start,save,snapshot}=session(t);
   save('GOAL',objective);

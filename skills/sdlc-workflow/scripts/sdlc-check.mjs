@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { dirname, join, posix, relative, resolve, sep, win32 } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const skillDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -13,6 +13,7 @@ const phases = ['orient', 'plan', 'review-plan', 'deliver', 'verify', 'consolida
 const kinds = ['preference', 'request', 'exception', 'feedback'];
 const moments = ['always', 'bind', 'dispatch', 'handoff', 'task-group', 'checkpoint', 'milestone', ...phases.map((_, i) => `phase-${i}`), 'close'];
 const placeholder = /<[^>]*>|\{\{/;
+const isAbsolute = path => posix.isAbsolute(path) || win32.isAbsolute(path);
 const mojibake = /\ufffd|\u00e2\u20ac|[\u00c3\u00c2][\u0080-\u00ff]/;
 const findings = [];
 const warnings = [];
@@ -222,16 +223,19 @@ function checkBriefText(text, register, errors, canonicalize, extraOwned = [], t
   const base = register.entries.find(e => e.id === register.policyId);
   const mode = verificationMode(state, base, expectedPolicy);
   const reads = section(text, 'Read first');
-  if (placeholder.test(rule) || (/references[\\/]phases[\\/]/.test(reads) &&
-      (!declared || mode === 'confirm' || (mode === 'lite' && declared !== 'lite'))))
-    errors.push('brief: fill the effective verification mode and limits');
-  if (declared === 'full' && mode !== 'full')
-    errors.push('brief: full verification requires an explicit Full main Phase 4 policy');
+  const invalidFull = declared === 'full' && mode !== 'full';
+  if (invalidFull || placeholder.test(rule) || (/references[\\/]phases[\\/]/.test(reads) &&
+      (!declared || mode === 'confirm' || (mode === 'lite' && declared !== 'lite')))) {
+    const reason = invalidFull ? 'full verification requires an explicit Full main Phase 4 policy' : 'invalid verification mode';
+    const fix = mode === 'confirm' ? 'Resolve the policy before dispatch'
+      : `Use "- Verification policy: ${expectedPolicy?.id ?? 'SP-NN'} — ${mode}: ..." with the actual limits`;
+    errors.push(`brief: ${reason}. ${fix}.`);
+  }
   if (!new RegExp(`references[\\\\/](?:phases[\\\\/]${phase}-)?${phases[Number(phase)]}\\.md`).test(reads)) errors.push('brief: Read first must include current phase reference');
   const reread = text.match(/^Coordinator reread: (.+)$/m)?.[1] ?? '';
   if (!reread.includes('coordination.md') || !reread.includes('skill-routing.md')) errors.push('brief: Coordinator reread is incomplete');
   for (const [name, value] of [...['Task', 'Read first', 'Write allowlist', 'Proof'].map((name) => [name, section(text, name)]), ['Coordinator reread', reread]]) {
-    if (placeholder.test(value)) errors.push(`brief: unfilled placeholder in ${name}`);
+    if (placeholder.test(value)) errors.push(`brief: unfilled placeholder in ${name}. Replace angle brackets and {{ tokens with concrete values.`);
   }
   const candidate = section(text, 'Task').match(/^- Candidate: (.*)$/m)?.[1];
   if (/phase[ -]*4/i.test(state.activeGate ?? '') && (!candidate || /^none\b/i.test(candidate) || placeholder.test(candidate))) errors.push('brief: Phase 4 requires Candidate');
@@ -240,7 +244,7 @@ function checkBriefText(text, register, errors, canonicalize, extraOwned = [], t
   if (!tupleKeys.every((key) => state[key] && !placeholder.test(state[key]))) return;
   const owned = [...ownedPaths(state), ...extraOwned].map((path) => canonicalize(path, state.repoRoot));
   for (const path of allowlist.filter((path) => path !== 'none')) {
-    if (placeholder.test(path) || /[*?]/.test(path)) { errors.push(`brief: allowlist requires exact paths: ${path}`); continue; }
+    if (placeholder.test(path) || /[*?]/.test(path)) { errors.push(`brief: allowlist requires exact paths, one per line. Replace ${path} with files or "- none".`); continue; }
     const canonical = canonicalize(path, state.repoRoot);
     const sessionEvidence = canonicalize(join(state.sessionRoot, 'evidence'), state.repoRoot).replace(/\\/g, '/');
     const normalized = canonical.replace(/\\/g, '/');
@@ -446,10 +450,10 @@ function checkSession(session) {
   const closing = status === 'complete';
   const gates = mainGates(records, closing ? 6 : Number(state.mainPhase), findings);
   const goalHash = checkHandoff(state, records, gates, readText(exec('GOAL.md')));
-  if (!['running', 'awaiting-human', 'blocked', 'paused', 'complete'].includes(status)) findings.push('missing or invalid Mode and State');
+  if (!['running', 'awaiting-human', 'blocked', 'paused', 'complete'].includes(status)) findings.push('missing or invalid Mode and State. Use one line, e.g. "- Mode: Guided · State: running"');
   if (primaries[0] === record) {
     if (!state.Driver || placeholder.test(state.Driver)) findings.push('missing driver');
-    if (!/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/[1-9]\d*$/.test(state.Tracker ?? '')) findings.push('missing or invalid GitHub issue URL');
+    if (!/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/[1-9]\d*$/.test(state.Tracker ?? '')) findings.push('Use a plain GitHub issue URL, e.g. "- Tracker: https://github.com/owner/repo/issues/1". Put the map on the Links line.');
     if (resolve(state.sessionRoot ?? '') !== session || resolve(state.issuePath ?? '') !== primaries[0]) findings.push('record belongs to another session');
   }
   const policy = register.entries.find((entry) => entry.id === register.policyId);
